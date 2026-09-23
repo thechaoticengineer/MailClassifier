@@ -1,0 +1,130 @@
+@using MailClassifier.Web.Models
+@using MailClassifier.Web.Services
+@implements IDisposable
+@inject IKevClient KevClient
+@inject KevCallLog CallLog
+
+@* Connection indicator of the page header. It owns its own cancellation token, so checking the
+   connection never blocks or cancels a classification that is in flight. *@
+<div class="connection-status">
+    <span class="connection-label">Połączenie z Kev:</span>
+    <span class="connection-badge connection-@StateSlug()" role="status">@StateText()</span>
+
+    @if (_state == KevConnectionState.Connected && _info is not null)
+    {
+        <span class="connection-detail">
+            Adres: <span class="connection-value">@_info.BaseAddress</span>
+        </span>
+        <span class="connection-detail">
+            Model: <span class="connection-value">@_info.ConfiguredModel</span>
+        </span>
+    }
+
+    <button type="button"
+            class="button-secondary"
+            disabled="@_isChecking"
+            @onclick="CheckAsync">
+        Sprawdź połączenie
+    </button>
+</div>
+
+@if (_message is { Length: > 0 } message)
+{
+    <p class="connection-message @(_state == KevConnectionState.Disconnected ? "connection-message-error" : string.Empty)"
+       role="status">
+        @message
+    </p>
+}
+
+@code {
+    private KevConnectionState _state = KevConnectionState.Unknown;
+    private KevConnectionInfo? _info;
+    private string? _message;
+    private bool _isChecking;
+    private CancellationTokenSource? _cancellation;
+
+    private async Task CheckAsync()
+    {
+        if (_isChecking)
+        {
+            return;
+        }
+
+        _isChecking = true;
+        _state = KevConnectionState.Checking;
+        _message = null;
+
+        _cancellation?.Dispose();
+        _cancellation = new CancellationTokenSource();
+
+        KevResult<KevConnectionInfo> result;
+        try
+        {
+            result = await KevClient.CheckConnectionAsync(_cancellation.Token);
+        }
+        finally
+        {
+            _isChecking = false;
+        }
+
+        if (result.IsSuccess && result.Value is { } info)
+        {
+            _state = KevConnectionState.Connected;
+            _info = info;
+            _message = info.AvailableModels.Count > 0
+                ? $"Połączono z serwerem Kev. Modele zgłoszone przez serwer: {string.Join(", ", info.AvailableModels)}."
+                : "Połączono z serwerem Kev. Serwer nie zwrócił listy modeli.";
+        }
+        else
+        {
+            _state = KevConnectionState.Disconnected;
+            _info = null;
+            _message = result.Error?.UserMessage ?? "Nie udało się sprawdzić połączenia z serwerem Kev.";
+        }
+
+        // The check is a real call, so it belongs in the diagnostics panel like any other.
+        CallLog.Record(new KevCallRecord
+        {
+            OperationLabel = "Sprawdzenie połączenia (GET /v1/models)",
+            IsSuccess = result.IsSuccess,
+            StatusText = result.IsSuccess
+                ? "Serwer odpowiedział poprawnie."
+                : DescribeErrorKind(result.Error?.Kind),
+            Diagnostics = result.Diagnostics,
+        });
+    }
+
+    private string StateText() => _state switch
+    {
+        KevConnectionState.Checking => "sprawdzanie…",
+        KevConnectionState.Connected => "połączono",
+        KevConnectionState.Disconnected => "brak połączenia",
+        _ => "nieznane – nie sprawdzono",
+    };
+
+    private string StateSlug() => _state switch
+    {
+        KevConnectionState.Checking => "checking",
+        KevConnectionState.Connected => "connected",
+        KevConnectionState.Disconnected => "disconnected",
+        _ => "unknown",
+    };
+
+    private static string DescribeErrorKind(KevErrorKind? kind) => kind switch
+    {
+        KevErrorKind.NoConnection => "Brak połączenia z serwerem Kev.",
+        KevErrorKind.Timeout => "Przekroczono czas oczekiwania.",
+        KevErrorKind.Canceled => "Sprawdzenie zostało przerwane.",
+        KevErrorKind.HttpError => "Serwer Kev zwrócił błąd HTTP.",
+        KevErrorKind.MalformedResponse => "Odpowiedź serwera ma nieoczekiwany format.",
+        KevErrorKind.InvalidRequest => "Nieprawidłowa konfiguracja połączenia.",
+        _ => "Sprawdzenie połączenia nie powiodło się.",
+    };
+
+    public void Dispose()
+    {
+        _cancellation?.Cancel();
+        _cancellation?.Dispose();
+        _cancellation = null;
+    }
+}

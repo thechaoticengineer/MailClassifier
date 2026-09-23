@@ -1,0 +1,95 @@
+@using System.Globalization
+@using MailClassifier.Web.Services
+@implements IDisposable
+@inject KevCallLog CallLog
+
+@* Shows the real payloads of the most recent Kev call, for successes and failures alike.
+   Everything is rendered through ordinary Razor text nodes, so the server supplied text is
+   HTML-encoded and can never become markup. The diagnostics data carries no HTTP headers, so the
+   optional API key cannot appear here. *@
+<details class="collapsible">
+    <summary>Diagnostyka</summary>
+
+    <div class="collapsible-body">
+        @if (CallLog.Last is not { } record)
+        {
+            <p class="hint">
+                Nie wykonano jeszcze żadnego zapytania do serwera Kev. Po klasyfikacji wiadomości lub sprawdzeniu
+                połączenia pojawią się tutaj rzeczywiste dane wysłanego zapytania i otrzymanej odpowiedzi.
+            </p>
+        }
+        else
+        {
+            <dl class="diagnostics-meta">
+                <dt>Operacja</dt>
+                <dd>@record.OperationLabel</dd>
+
+                <dt>Wynik</dt>
+                <dd>@record.StatusText</dd>
+
+                <dt>Punkt końcowy</dt>
+                <dd>@OrMissing(record.Diagnostics.Endpoint)</dd>
+
+                <dt>Status HTTP</dt>
+                <dd>@(record.Diagnostics.StatusCode is { } status ? status.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
+
+                <dt>Czas zapytania mierzony przez aplikację</dt>
+                <dd>@(record.Diagnostics.ElapsedMs is { } elapsed ? FormatMilliseconds(elapsed) : Missing)</dd>
+
+                <dt>latency_ms raportowany przez serwer</dt>
+                <dd>@(record.ServerLatencyMs is { } latency ? FormatMilliseconds(latency) : Missing)</dd>
+
+                <dt>Tokeny wejściowe (input_tokens)</dt>
+                <dd>@(record.Usage is { } inputUsage ? inputUsage.InputTokens.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
+
+                <dt>Tokeny wyjściowe (output_tokens)</dt>
+                <dd>@(record.Usage is { } outputUsage ? outputUsage.OutputTokens.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
+            </dl>
+
+            <h3>Wysłane zapytanie (JSON)</h3>
+            @if (JsonText.Format(record.Diagnostics.RequestJson) is { Length: > 0 } requestJson)
+            {
+                <pre class="diagnostics-payload">@requestJson</pre>
+            }
+            else
+            {
+                <p class="hint">To zapytanie nie miało treści (metoda GET).</p>
+            }
+
+            <h3>Otrzymana odpowiedź</h3>
+            @if (JsonText.Format(record.Diagnostics.ResponseBody) is { Length: > 0 } responseBody)
+            {
+                <pre class="diagnostics-payload">@responseBody</pre>
+
+                @if (record.Diagnostics.ResponseTruncated)
+                {
+                    <p class="hint">Odpowiedź była dłuższa niż limit podglądu i została skrócona.</p>
+                }
+            }
+            else
+            {
+                <p class="hint">Serwer nie zwrócił treści odpowiedzi.</p>
+            }
+
+            <p class="hint">
+                Panel pokazuje wyłącznie treść zapytania i odpowiedzi. Nagłówki HTTP, w tym nagłówek autoryzacji
+                z kluczem API, nie są tutaj zbierane ani wyświetlane.
+            </p>
+        }
+    </div>
+</details>
+
+@code {
+    private const string Missing = "brak danych";
+
+    protected override void OnInitialized() => CallLog.Changed += OnCallLogChanged;
+
+    private void OnCallLogChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static string OrMissing(string? text) => string.IsNullOrWhiteSpace(text) ? Missing : text;
+
+    private static string FormatMilliseconds(double milliseconds) =>
+        milliseconds.ToString("0", CultureInfo.InvariantCulture) + " ms";
+
+    public void Dispose() => CallLog.Changed -= OnCallLogChanged;
+}

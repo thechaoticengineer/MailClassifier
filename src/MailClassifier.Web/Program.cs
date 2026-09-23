@@ -17,6 +17,9 @@ builder.Services.AddKevServices(builder.Configuration);
 // Orchestration of a single classification, scoped to the Blazor circuit that requested it.
 builder.Services.AddScoped<ClassificationService>();
 
+// The last Kev call shown by the diagnostics panel, kept per circuit.
+builder.Services.AddScoped<KevCallLog>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -1,0 +1,171 @@
+@using MailClassifier.Web.Models
+@using MailClassifier.Web.Services
+@inject RulesService RulesService
+
+@* Collapsible editor of the rules. Technical identifiers are shown read-only; only the Polish
+   display names, descriptions and the two instruction texts can be changed. *@
+<details class="collapsible">
+    <summary>Edytor kategorii i instrukcji</summary>
+
+    <div class="collapsible-body">
+        @if (!_model.IsLoaded)
+        {
+            <p class="hint">Wczytywanie reguł…</p>
+        }
+        else
+        {
+            <div class="editor-messages" aria-live="polite">
+                @if (_model.StatusMessage is { Length: > 0 } status)
+                {
+                    <p class="editor-status">@status</p>
+                }
+
+                @if (_model.ErrorMessage is { Length: > 0 } error)
+                {
+                    <div class="editor-error" role="alert">
+                        <p class="editor-error-message">@error</p>
+
+                        @if (_model.ValidationErrors.Count > 0)
+                        {
+                            <ul class="editor-validation">
+                                @foreach (var validationError in _model.ValidationErrors)
+                                {
+                                    <li>@validationError</li>
+                                }
+                            </ul>
+                        }
+
+                        @if (_model.ErrorDetail is { Length: > 0 } detail)
+                        {
+                            <p class="hint">Szczegóły techniczne: @detail</p>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="field">
+                <label for="mail-type-instructions">Instrukcja dla pytania o typ wiadomości</label>
+                <p id="mail-type-instructions-hint" class="hint">
+                    Model odpowiada na oba pytania niezależnie, w jednym przebiegu, i nie widzi odpowiedzi na drugie
+                    pytanie. Ta instrukcja musi więc być kompletna i samodzielna.
+                </p>
+                <textarea id="mail-type-instructions"
+                          rows="8"
+                          aria-describedby="mail-type-instructions-hint"
+                          @bind="_model.Draft.MailTypeInstructions"
+                          @bind:event="oninput"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="urgency-instructions">Instrukcja dla pytania o pilność</label>
+                <p id="urgency-instructions-hint" class="hint">
+                    To pytanie także jest rozstrzygane niezależnie, w tym samym przebiegu, i nie zna wybranej kategorii.
+                    Opisz w nim pełne kryteria oceny pilności.
+                </p>
+                <textarea id="urgency-instructions"
+                          rows="8"
+                          aria-describedby="urgency-instructions-hint"
+                          @bind="_model.Draft.UrgencyInstructions"
+                          @bind:event="oninput"></textarea>
+            </div>
+
+            <h3>Kategorie</h3>
+            <p class="hint">
+                Identyfikatory techniczne są stałe i nie można ich zmienić. Opis kategorii jest wysyłany do modelu jako
+                kryterium wyboru.
+            </p>
+
+            <div class="rules-rows">
+                @foreach (var category in _model.Draft.Categories)
+                {
+                    <div class="rules-row" @key="category.Id">
+                        <div class="rules-id">
+                            <span class="rules-id-label">Identyfikator (niezmienny)</span>
+                            <span class="rules-id-value">@category.Id</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="category-name-@category.Id">Nazwa wyświetlana</label>
+                            <input id="category-name-@category.Id"
+                                   type="text"
+                                   autocomplete="off"
+                                   @bind="category.DisplayName"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        <div class="field">
+                            <label for="category-description-@category.Id">Opis wysyłany do modelu</label>
+                            <textarea id="category-description-@category.Id"
+                                      rows="3"
+                                      @bind="category.Description"
+                                      @bind:event="oninput"></textarea>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <h3>Poziomy pilności</h3>
+            <p class="hint">
+                Identyfikatory poziomów pilności również są stałe. Opis poziomu jest wysyłany do modelu jako kryterium.
+            </p>
+
+            <div class="rules-rows">
+                @foreach (var level in _model.Draft.UrgencyLevels)
+                {
+                    <div class="rules-row" @key="level.Id">
+                        <div class="rules-id">
+                            <span class="rules-id-label">Identyfikator (niezmienny)</span>
+                            <span class="rules-id-value">@level.Id</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="urgency-name-@level.Id">Nazwa wyświetlana</label>
+                            <input id="urgency-name-@level.Id"
+                                   type="text"
+                                   autocomplete="off"
+                                   @bind="level.DisplayName"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        <div class="field">
+                            <label for="urgency-description-@level.Id">Opis wysyłany do modelu</label>
+                            <textarea id="urgency-description-@level.Id"
+                                      rows="3"
+                                      @bind="level.Description"
+                                      @bind:event="oninput"></textarea>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="actions">
+                <button type="button"
+                        class="button-primary"
+                        disabled="@_model.IsSaving"
+                        @onclick="SaveAsync">
+                    Zapisz
+                </button>
+                <button type="button"
+                        class="button-secondary"
+                        disabled="@_model.IsSaving"
+                        @onclick="RestoreDefaults">
+                    Przywróć domyślne
+                </button>
+            </div>
+        }
+    </div>
+</details>
+
+@code {
+    private RulesEditorModel _model = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _model = new RulesEditorModel(RulesService);
+        await _model.LoadAsync();
+    }
+
+    private Task SaveAsync() => _model.SaveAsync();
+
+    private void RestoreDefaults() => _model.RestoreDefaults();
+}

@@ -313,3 +313,245 @@ input:focus, textarea:focus, select:focus {
     outline: 2px solid var(--color-primary);
     outline-offset: 1px;
 }
+
+/* Collapsible sections: rules editor and diagnostics. Both work without JavaScript. */
+.collapsible {
+    margin-top: 1.5rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.collapsible > summary {
+    cursor: pointer;
+    padding: 0.85rem 1.25rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    list-style-position: inside;
+}
+
+.collapsible > summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+.collapsible[open] > summary {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.collapsible-body {
+    padding: 1.25rem;
+}
+
+.collapsible-body > h3:first-child {
+    margin-top: 0;
+}
+
+/* Rules editor */
+.collapsible-body .field textarea {
+    min-height: 8rem;
+}
+
+.editor-messages:empty {
+    display: none;
+}
+
+.editor-status {
+    margin: 0 0 1rem 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--color-success);
+    background-color: rgba(40, 167, 69, 0.12);
+    font-weight: 600;
+}
+
+.editor-error {
+    margin: 0 0 1rem 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid var(--color-danger);
+    background-color: rgba(220, 53, 69, 0.12);
+}
+
+.editor-error-message {
+    margin: 0;
+    font-weight: 700;
+    color: var(--color-danger);
+}
+
+.editor-validation {
+    margin: 0.5rem 0 0 0;
+    padding-left: 1.25rem;
+}
+
+.rules-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.rules-row {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.75rem 1rem;
+    align-items: start;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-background);
+}
+
+.rules-row .field {
+    margin-bottom: 0;
+}
+
+.rules-row textarea {
+    min-height: 4.5rem;
+}
+
+.rules-id {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.rules-id-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.rules-id-value {
+    display: inline-block;
+    padding: 0.35rem 0.6rem;
+    border: 1px dashed var(--color-border);
+    border-radius: 4px;
+    background-color: var(--color-surface);
+    font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas",
+        "Liberation Mono", "Menlo", monospace;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+    .rules-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Header connection status */
+.connection-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.connection-label {
+    font-weight: 600;
+}
+
+.connection-badge {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 2px solid transparent;
+}
+
+.connection-unknown {
+    background-color: #e3e3e3;
+    color: #2b2b2b;
+    border-color: #2b2b2b;
+}
+
+.connection-checking {
+    background-color: #ffe3c2;
+    color: #6b3300;
+    border-color: #6b3300;
+}
+
+.connection-connected {
+    background-color: #d6f0d9;
+    color: #14532d;
+    border-color: #14532d;
+}
+
+.connection-disconnected {
+    background-color: #fbd5d5;
+    color: #7a1120;
+    border-color: #7a1120;
+}
+
+.connection-detail {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.connection-value {
+    font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas",
+        "Liberation Mono", "Menlo", monospace;
+}
+
+.connection-message {
+    margin: 0.25rem 1.5rem 0.5rem 1.5rem;
+    font-size: 0.95rem;
+}
+
+.connection-message-error {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .connection-message {
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+}
+
+/* Diagnostics */
+.diagnostics-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    margin: 0 0 1rem 0;
+}
+
+.diagnostics-meta dt {
+    opacity: 0.85;
+}
+
+.diagnostics-meta dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+}
+
+.diagnostics-payload {
+    margin: 0 0 1rem 0;
+    padding: 0.75rem;
+    max-height: 26rem;
+    overflow: auto;
+    white-space: pre;
+    tab-size: 2;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas",
+        "Liberation Mono", "Menlo", monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .diagnostics-meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .diagnostics-meta dd {
+        text-align: left;
+        margin-bottom: 0.35rem;
+    }
+}

@@ -7,6 +7,7 @@
 @inject ClassificationService ClassificationService
 @inject RulesService RulesService
 @inject ISampleEmailProvider SampleEmailProvider
+@inject KevCallLog CallLog
 
 <PageTitle>Klasyfikator wiadomości</PageTitle>
 
@@ -171,6 +172,10 @@
     </section>
 </div>
 
+<RulesEditor />
+
+<DiagnosticsPanel />
+
 @code {
     private IReadOnlyList<SampleEmail> _samples = [];
     private ClassificationRules _rules = new();
@@ -237,11 +242,37 @@
             _isBusy = false;
         }
 
+        RecordDiagnostics(outcome);
+
         if (generation == _generation)
         {
             _outcome = outcome;
             _invalidationNotice = null;
         }
+    }
+
+    /// <summary>
+    /// Publishes the payloads of an attempt that actually reached the transport. A call rejected
+    /// locally never touched the server, so it must not replace the payloads of the real last call.
+    /// </summary>
+    private void RecordDiagnostics(ClassificationOutcome outcome)
+    {
+        if (outcome.Diagnostics.Endpoint.Length == 0 || outcome.Error?.Kind == KevErrorKind.InvalidRequest)
+        {
+            return;
+        }
+
+        CallLog.Record(new KevCallRecord
+        {
+            OperationLabel = "Klasyfikacja wiadomości (POST /v1/systemone)",
+            IsSuccess = outcome.IsSuccess,
+            StatusText = outcome.IsSuccess
+                ? "Model zwrócił odpowiedź."
+                : DescribeErrorKind(outcome.Error?.Kind ?? KevErrorKind.MalformedResponse),
+            Diagnostics = outcome.Diagnostics,
+            Usage = outcome.Result?.Usage,
+            ServerLatencyMs = outcome.Result?.LatencyMs,
+        });
     }
 
     private void CancelClassification() => _cancellation?.Cancel();

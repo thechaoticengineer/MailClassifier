@@ -3,6 +3,10 @@
 <div class="page">
     <header class="app-header">
         <span class="app-title">Klasyfikator wiadomości</span>
+
+        @* The header status runs as its own interactive island, independent of the page, so a
+           connection check never interferes with a classification in flight. *@
+        <KevConnectionStatus @rendermode="InteractiveServer" />
     </header>
 
     <main class="app-main">
