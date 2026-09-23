@@ -10,6 +10,9 @@ builder.Services.AddRazorComponents()
 // The content root is captured once so the store resolves a relative rules path on construction.
 builder.Services.AddRulesServices(builder.Configuration, builder.Environment.ContentRootPath);
 
+// Typed HttpClient for the local Kev server.
+builder.Services.AddKevServices(builder.Configuration);
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

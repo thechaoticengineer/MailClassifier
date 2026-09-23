@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- The optional Kev API key can be stored in user-secrets as Kev:ApiKey instead of a file. -->
+    <UserSecretsId>mail-classifier-web-9f1c4b2a</UserSecretsId>
   </PropertyGroup>
 
 </Project>
