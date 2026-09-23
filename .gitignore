@@ -7,3 +7,6 @@ appsettings.Development.json
 data/
 TestResults/
 *.received.*
+
+# Agent tooling scratch directory; must exist so sandboxed review runs can mount it.
+.agents/
