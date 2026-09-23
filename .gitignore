@@ -3,3 +3,7 @@ obj/
 .vs/
 *.user
 appsettings.Development.json
+.forge/
+data/
+TestResults/
+*.received.*
