@@ -8,5 +8,7 @@ data/
 TestResults/
 *.received.*
 
-# Agent tooling scratch directory; must exist so sandboxed review runs can mount it.
+# Agent tooling mountpoints. These directories must exist in the working tree so the
+# sandboxed review runs can mount over them; their contents are never tracked.
 .agents/
+.codex/
