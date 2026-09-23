@@ -1,5 +1,6 @@
 using MailClassifier.Web.Components;
 using MailClassifier.Web.Configuration;
+using MailClassifier.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,9 @@ builder.Services.AddRulesServices(builder.Configuration, builder.Environment.Con
 
 // Typed HttpClient for the local Kev server.
 builder.Services.AddKevServices(builder.Configuration);
+
+// Orchestration of a single classification, scoped to the Blazor circuit that requested it.
+builder.Services.AddScoped<ClassificationService>();
 
 var app = builder.Build();
 

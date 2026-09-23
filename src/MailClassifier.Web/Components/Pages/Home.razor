@@ -1,6 +1,380 @@
-﻿@page "/"
+@page "/"
 @rendermode InteractiveServer
+@using System.Globalization
+@using MailClassifier.Web.Models
+@using MailClassifier.Web.Services
+@implements IDisposable
+@inject ClassificationService ClassificationService
+@inject RulesService RulesService
+@inject ISampleEmailProvider SampleEmailProvider
 
 <PageTitle>Klasyfikator wiadomości</PageTitle>
 
-<h1>Klasyfikator wiadomości</h1>
+<h1 class="screen-heading">Klasyfikacja wiadomości</h1>
+
+<div class="classifier-grid">
+    <section class="panel" aria-labelledby="email-heading">
+        <h2 id="email-heading">Wiadomość</h2>
+
+        <div class="field">
+            <label for="sample-picker">Przykładowa wiadomość</label>
+            <select id="sample-picker"
+                    value="@_selectedSampleId"
+                    @onchange="OnSampleSelected"
+                    disabled="@_isBusy">
+                <option value="">— wybierz przykład —</option>
+                @foreach (var sample in _samples)
+                {
+                    <option value="@sample.Id">@sample.Label</option>
+                }
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="subject">Temat</label>
+            <input id="subject"
+                   type="text"
+                   autocomplete="off"
+                   placeholder="Temat wiadomości"
+                   @bind="_subject"
+                   @bind:event="oninput"
+                   @bind:after="OnEmailEdited" />
+        </div>
+
+        <div class="field">
+            <label for="body">Treść wiadomości</label>
+            <textarea id="body"
+                      rows="16"
+                      placeholder="Wklej tutaj treść wiadomości"
+                      @bind="_body"
+                      @bind:event="oninput"
+                      @bind:after="OnEmailEdited"></textarea>
+        </div>
+
+        <div class="actions">
+            <button type="button"
+                    class="button-primary"
+                    disabled="@_isBusy"
+                    @onclick="ClassifyAsync">
+                Klasyfikuj
+            </button>
+            <button type="button"
+                    class="button-secondary"
+                    disabled="@_isBusy"
+                    @onclick="ClearForm">
+                Wyczyść
+            </button>
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="result-heading">
+        <h2 id="result-heading">Wynik</h2>
+
+        <div class="result-region" aria-live="polite">
+            @if (_isBusy)
+            {
+                <p class="status-message">Trwa klasyfikacja wiadomości. Model odpowiada zwykle w kilka sekund.</p>
+                <button type="button" class="button-secondary" @onclick="CancelClassification">Anuluj</button>
+            }
+            else if (_outcome is { IsSuccess: true, Result: { } result })
+            {
+                <div class="result-summary">
+                    <p class="result-label">Kategoria</p>
+                    <p class="result-category">@CategoryDisplayName(_outcome.Rules, result.CategoryId)</p>
+
+                    <p class="result-label">Poziom pilności</p>
+                    <p>
+                        <span class="urgency-badge urgency-@result.UrgencyId">
+                            @UrgencyDisplayName(_outcome.Rules, result.UrgencyId)
+                        </span>
+                    </p>
+
+                    <dl class="result-meta">
+                        <dt>Czas odpowiedzi modelu (raportowany przez serwer)</dt>
+                        <dd>@(result.LatencyMs is { } latency ? FormatMilliseconds(latency) : "brak danych")</dd>
+
+                        <dt>Łączny czas zapytania (mierzony przez aplikację)</dt>
+                        <dd>@FormatMilliseconds(_outcome.TotalElapsedMs)</dd>
+
+                        @if (result.CategoryConfidence is { } categoryConfidence)
+                        {
+                            <dt>Pewność własna modelu – kategoria</dt>
+                            <dd>@FormatPercent(categoryConfidence)</dd>
+                        }
+
+                        @if (result.UrgencyConfidence is { } urgencyConfidence)
+                        {
+                            <dt>Pewność własna modelu – pilność</dt>
+                            <dd>@FormatPercent(urgencyConfidence)</dd>
+                        }
+                    </dl>
+
+                    <p class="hint">
+                        Podane wartości pewności to samoocena modelu, a nie zmierzona skuteczność klasyfikacji.
+                    </p>
+                </div>
+
+                @foreach (var section in BuildSections(result, _outcome.Rules))
+                {
+                    <h3>@section.Heading</h3>
+
+                    @if (section.Bars.Count == 0)
+                    {
+                        <p class="hint">Serwer nie zwrócił rozkładu prawdopodobieństwa dla tego pytania.</p>
+                    }
+                    else
+                    {
+                        <div class="bars">
+                            @foreach (var bar in section.Bars)
+                            {
+                                var labelId = $"{section.IdPrefix}-{bar.OptionId}-label";
+                                <div class="bar-row @(bar.IsWinner ? "bar-row-winner" : string.Empty)">
+                                    <div class="bar-header">
+                                        <span id="@labelId">@bar.DisplayName</span>
+                                        <span class="bar-value">@FormatPercent(bar.Probability)</span>
+                                    </div>
+                                    <div class="bar-track"
+                                         role="progressbar"
+                                         aria-labelledby="@labelId"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"
+                                         aria-valuenow="@((bar.Probability * 100).ToString("0.0", CultureInfo.InvariantCulture))"
+                                         aria-valuetext="@FormatPercent(bar.Probability)">
+                                        <div class="bar-fill" style="@BarWidth(bar.Probability)"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            }
+            else if (_outcome is { Error: { } error })
+            {
+                <div class="result-error" role="alert">
+                    <p class="result-error-kind">@DescribeErrorKind(error.Kind)</p>
+                    <p>@error.UserMessage</p>
+                    <p class="hint">Wprowadzona wiadomość została zachowana. Popraw dane lub spróbuj ponownie.</p>
+                </div>
+            }
+            else if (_invalidationNotice is { Length: > 0 })
+            {
+                <p class="hint">@_invalidationNotice</p>
+            }
+            else
+            {
+                <p class="hint">
+                    Wklej temat i treść wiadomości, a następnie kliknij „Klasyfikuj”.
+                    Wynik klasyfikacji pojawi się w tym miejscu.
+                </p>
+            }
+        </div>
+    </section>
+</div>
+
+@code {
+    private IReadOnlyList<SampleEmail> _samples = [];
+    private ClassificationRules _rules = new();
+
+    private string _subject = string.Empty;
+    private string _body = string.Empty;
+    private string _selectedSampleId = string.Empty;
+
+    private ClassificationOutcome? _outcome;
+    private string? _invalidationNotice;
+    private bool _isBusy;
+    private CancellationTokenSource? _cancellation;
+
+    // Identifies the current input state. A classification only applies its outcome while its own
+    // marker is still current, so a late answer cannot repopulate an invalidated result.
+    private int _generation;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _samples = SampleEmailProvider.GetSamples();
+        RulesService.RulesChanged += OnRulesChanged;
+        _rules = await RulesService.GetSnapshotAsync();
+    }
+
+    private async Task ClassifyAsync()
+    {
+        if (_isBusy)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        _outcome = null;
+        _invalidationNotice = null;
+
+        var generation = ++_generation;
+
+        _cancellation?.Dispose();
+        _cancellation = new CancellationTokenSource();
+        var cancellationToken = _cancellation.Token;
+
+        // The request uses its own rules snapshot, so an edit in the rules editor cannot change the
+        // criteria of a classification that is already in flight.
+        var rules = _rules.Clone();
+
+        ClassificationOutcome outcome;
+        try
+        {
+            outcome = await ClassificationService.ClassifyAsync(_subject, _body, rules, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            outcome = ClassificationOutcome.Failure(
+                new KevError(
+                    KevErrorKind.Canceled,
+                    "The classification was cancelled by the user.",
+                    "Klasyfikacja została anulowana."),
+                new KevDiagnostics(),
+                rules,
+                totalElapsedMs: 0);
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+
+        if (generation == _generation)
+        {
+            _outcome = outcome;
+            _invalidationNotice = null;
+        }
+    }
+
+    private void CancelClassification() => _cancellation?.Cancel();
+
+    private void ClearForm()
+    {
+        _subject = string.Empty;
+        _body = string.Empty;
+        _selectedSampleId = string.Empty;
+        _outcome = null;
+        _invalidationNotice = null;
+        _generation++;
+    }
+
+    private void OnSampleSelected(ChangeEventArgs args)
+    {
+        _selectedSampleId = args.Value?.ToString() ?? string.Empty;
+
+        var sample = _samples.FirstOrDefault(candidate => candidate.Id == _selectedSampleId);
+        if (sample is not null)
+        {
+            _subject = sample.Subject;
+            _body = sample.Body;
+        }
+
+        InvalidateResult("Wiadomość została zmieniona. Kliknij „Klasyfikuj”, aby uzyskać nowy wynik.");
+    }
+
+    private void OnEmailEdited()
+    {
+        // A sample no longer describes an edited message.
+        _selectedSampleId = string.Empty;
+        InvalidateResult("Wiadomość została zmieniona. Kliknij „Klasyfikuj”, aby uzyskać nowy wynik.");
+    }
+
+    private void OnRulesChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            _rules = await RulesService.GetSnapshotAsync();
+            InvalidateResult("Reguły klasyfikacji zostały zmienione. Sklasyfikuj wiadomość ponownie.");
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>
+    /// Drops the displayed result and moves the generation marker forward, so a classification that
+    /// is still running cannot apply its outcome to the changed input.
+    /// </summary>
+    private void InvalidateResult(string notice)
+    {
+        if (_outcome is not null || _isBusy)
+        {
+            _invalidationNotice = notice;
+        }
+
+        _outcome = null;
+        _generation++;
+    }
+
+    /// <summary>One presentation row of a probability distribution.</summary>
+    private sealed record ProbabilityBar(string OptionId, string DisplayName, double Probability, bool IsWinner);
+
+    /// <summary>One labelled distribution shown as horizontal bars.</summary>
+    private sealed record BarSection(string Heading, string IdPrefix, IReadOnlyList<ProbabilityBar> Bars);
+
+    /// <summary>
+    /// Builds both distributions from copies of the reported probabilities, sorted descending.
+    /// Nothing is invented: a question without probabilities simply yields an empty bar list.
+    /// </summary>
+    private List<BarSection> BuildSections(ClassificationResult result, ClassificationRules rules) =>
+    [
+        new BarSection(
+            "Rozkład prawdopodobieństwa – kategorie",
+            "category",
+            BuildBars(result.CategoryProbabilities, result.CategoryId, optionId => CategoryDisplayName(rules, optionId))),
+        new BarSection(
+            "Rozkład prawdopodobieństwa – pilność",
+            "urgency",
+            BuildBars(result.UrgencyProbabilities, result.UrgencyId, optionId => UrgencyDisplayName(rules, optionId))),
+    ];
+
+    private static IReadOnlyList<ProbabilityBar> BuildBars(
+        IReadOnlyList<OptionProbability> probabilities,
+        string winningOptionId,
+        Func<string, string> displayName) =>
+        probabilities
+            .OrderByDescending(probability => probability.Probability)
+            .ThenBy(probability => probability.OptionId, StringComparer.Ordinal)
+            .Select(probability => new ProbabilityBar(
+                probability.OptionId,
+                displayName(probability.OptionId),
+                probability.Probability,
+                string.Equals(probability.OptionId, winningOptionId, StringComparison.Ordinal)))
+            .ToList();
+
+    private string CategoryDisplayName(ClassificationRules rules, string categoryId) =>
+        rules.Categories.FirstOrDefault(category => category.Id == categoryId)?.DisplayName is { Length: > 0 } name
+            ? name
+            : categoryId;
+
+    private string UrgencyDisplayName(ClassificationRules rules, string urgencyId) =>
+        rules.UrgencyLevels.FirstOrDefault(level => level.Id == urgencyId)?.DisplayName is { Length: > 0 } name
+            ? name
+            : urgencyId;
+
+    /// <summary>Percentage with one decimal and a Polish decimal comma, without culture data.</summary>
+    private static string FormatPercent(double probability) =>
+        (probability * 100).ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + " %";
+
+    /// <summary>Inline bar width; always invariant so the CSS value stays valid.</summary>
+    private static string BarWidth(double probability) =>
+        string.Format(CultureInfo.InvariantCulture, "width: {0:0.###}%", Math.Clamp(probability, 0, 1) * 100);
+
+    private static string FormatMilliseconds(double milliseconds) =>
+        milliseconds.ToString("0", CultureInfo.InvariantCulture) + " ms";
+
+    private static string DescribeErrorKind(KevErrorKind kind) => kind switch
+    {
+        KevErrorKind.NoConnection => "Brak połączenia z serwerem Kev",
+        KevErrorKind.Timeout => "Przekroczono czas oczekiwania",
+        KevErrorKind.Canceled => "Klasyfikacja anulowana",
+        KevErrorKind.HttpError => "Serwer Kev zwrócił błąd",
+        KevErrorKind.MalformedResponse => "Nieprawidłowa odpowiedź serwera",
+        KevErrorKind.InvalidRequest => "Nieprawidłowe dane wejściowe",
+        _ => "Błąd klasyfikacji",
+    };
+
+    public void Dispose()
+    {
+        RulesService.RulesChanged -= OnRulesChanged;
+        _cancellation?.Cancel();
+        _cancellation?.Dispose();
+        _cancellation = null;
+    }
+}
