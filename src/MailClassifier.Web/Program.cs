@@ -1,10 +1,14 @@
 using MailClassifier.Web.Components;
+using MailClassifier.Web.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// The content root is captured once so the store resolves a relative rules path on construction.
+builder.Services.AddRulesServices(builder.Configuration, builder.Environment.ContentRootPath);
 
 var app = builder.Build();
 
