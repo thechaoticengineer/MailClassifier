@@ -6,6 +6,7 @@ using MailClassifier.Web.Configuration;
 using MailClassifier.Web.Models;
 using MailClassifier.Web.Models.Kev;
 using Microsoft.Extensions.Options;
+using static MailClassifier.Web.Localization.AppText;
 
 namespace MailClassifier.Web.Services;
 
@@ -128,7 +129,7 @@ public sealed class KevClient : IKevClient
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 "The email body is empty; nothing was sent to Kev.",
-                "The email body is required.");
+                Text("The email body is required."));
         }
 
         var ruleErrors = rules.Validate();
@@ -137,7 +138,7 @@ public sealed class KevClient : IKevClient
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 $"The classification rules are not usable: {ruleErrors.Count} validation error(s).",
-                $"The classification rules are invalid. {string.Join(" ", ruleErrors)}");
+                Text("The classification rules are invalid. {0}", string.Join(" ", ruleErrors)));
         }
 
         if (_options.GetValidationErrors() is { Count: > 0 } optionErrors)
@@ -145,7 +146,7 @@ public sealed class KevClient : IKevClient
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 $"The Kev configuration is not usable: {string.Join(" ", optionErrors)}",
-                "The Kev connection settings are invalid.");
+                Text("The Kev connection settings are invalid."));
         }
 
         return null;
@@ -236,7 +237,7 @@ public sealed class KevClient : IKevClient
                     new KevError(
                         KevErrorKind.HttpError,
                         $"Kev returned HTTP {statusCode} ({response.ReasonPhrase}). Body excerpt: {Excerpt(diagnosticResponse, HttpErrorExcerptLength)}",
-                        $"Kev returned HTTP {statusCode}. Check the server settings and logs, then try again."),
+                        Text("Kev returned HTTP {0}. Check the server settings and logs, then try again.", statusCode)),
                     Diagnostics());
             }
 
@@ -254,7 +255,7 @@ public sealed class KevClient : IKevClient
                     new KevError(
                         KevErrorKind.Canceled,
                         "The caller cancelled the Kev call.",
-                        "Classification was canceled."),
+                        Text("Classification was canceled.")),
                     Diagnostics());
             }
 
@@ -262,7 +263,7 @@ public sealed class KevClient : IKevClient
                 new KevError(
                     KevErrorKind.Timeout,
                     $"The Kev call timed out after {_options.TimeoutSeconds} s: {exception.Message}",
-                    $"Kev did not respond within {_options.TimeoutSeconds} seconds. Try again."),
+                    Text("Kev did not respond within {0} seconds. Try again.", _options.TimeoutSeconds)),
                 Diagnostics());
         }
         catch (HttpRequestException exception)
@@ -280,7 +281,7 @@ public sealed class KevClient : IKevClient
     private KevError NoConnection(string detail) => new(
         KevErrorKind.NoConnection,
         $"Could not reach Kev at {DescribeBaseAddress()}: {detail}",
-        $"Could not connect to Kev at {DescribeBaseAddress()}. Check that the server is running.");
+        Text("Could not connect to Kev at {0}. Check that the server is running.", DescribeBaseAddress()));
 
     private KevResult<ClassificationResult> MapAnswers(
         string rawBody,
@@ -418,7 +419,7 @@ public sealed class KevClient : IKevClient
             new KevError(
                 KevErrorKind.MalformedResponse,
                 detail,
-                "Kev returned an unexpected response format. Try again."),
+                Text("Kev returned an unexpected response format. Try again.")),
             diagnostics);
 
     /// <summary>

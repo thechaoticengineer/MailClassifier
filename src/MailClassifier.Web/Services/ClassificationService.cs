@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using MailClassifier.Web.Models;
+using static MailClassifier.Web.Localization.AppText;
 
 namespace MailClassifier.Web.Services;
 
@@ -74,7 +75,7 @@ public sealed class ClassificationService
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 "The email body is empty; nothing was sent to Kev.",
-                "The email body is required. Paste an email and try again.");
+                Text("The email body is required. Paste an email and try again."));
         }
 
         var ruleErrors = rules.Validate();
@@ -83,7 +84,7 @@ public sealed class ClassificationService
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 $"The classification rules are not usable: {ruleErrors.Count} validation error(s).",
-                $"The classification rules are invalid. {string.Join(" ", ruleErrors)}");
+                Text("The classification rules are invalid. {0}", string.Join(" ", ruleErrors)));
         }
 
         return null;
@@ -96,5 +97,5 @@ public sealed class ClassificationService
     private static KevError UnknownFailure() => new(
         KevErrorKind.MalformedResponse,
         "The Kev client reported a failure without an error value.",
-        "Could not read the model response. Try again.");
+        Text("Could not read the model response. Try again."));
 }

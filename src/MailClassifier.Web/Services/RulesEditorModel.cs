@@ -1,5 +1,7 @@
 using MailClassifier.Web.Configuration;
+using MailClassifier.Web.Localization;
 using MailClassifier.Web.Models;
+using static MailClassifier.Web.Localization.AppText;
 
 namespace MailClassifier.Web.Services;
 
@@ -14,17 +16,20 @@ namespace MailClassifier.Web.Services;
 public sealed class RulesEditorModel
 {
     private readonly RulesService _rulesService;
+    private readonly AppLanguage _language;
 
-    public RulesEditorModel(RulesService rulesService)
+    public RulesEditorModel(RulesService rulesService, AppLanguage language = AppLanguage.English)
     {
         ArgumentNullException.ThrowIfNull(rulesService);
         _rulesService = rulesService;
+        _language = language;
+        Draft = DefaultRules.Create(language);
     }
 
     /// <summary>
     /// The edit buffer bound to the form. It is never the instance held by the rules service.
     /// </summary>
-    public ClassificationRules Draft { get; private set; } = DefaultRules.Create();
+    public ClassificationRules Draft { get; private set; }
 
     /// <summary>True once <see cref="LoadAsync"/> has filled the buffer from the rules service.</summary>
     public bool IsLoaded { get; private set; }
@@ -61,10 +66,10 @@ public sealed class RulesEditorModel
     /// </summary>
     public void RestoreDefaults()
     {
-        Draft = DefaultRules.Create();
+        Draft = DefaultRules.Create(_language);
         IsLoaded = true;
         ClearMessages();
-        StatusMessage = "Default rules restored in the editor. Select Save to apply them.";
+        StatusMessage = Text("Default rules restored in the editor. Select Save to apply them.");
     }
 
     /// <summary>
@@ -84,7 +89,7 @@ public sealed class RulesEditorModel
         ValidationErrors = Draft.Validate();
         if (ValidationErrors.Count > 0)
         {
-            ErrorMessage = "Could not save your changes. Correct the fields below and try again.";
+            ErrorMessage = Text("Could not save your changes. Correct the fields below and try again.");
             return false;
         }
 
@@ -92,18 +97,18 @@ public sealed class RulesEditorModel
         try
         {
             await _rulesService.UpdateAsync(Draft, cancellationToken).ConfigureAwait(false);
-            StatusMessage = "Rules saved. Classify the email again to use the updated rules.";
+            StatusMessage = Text("Rules saved. Classify the email again to use the updated rules.");
             return true;
         }
         catch (OperationCanceledException)
         {
-            ErrorMessage = "Save canceled. Your changes are still in the editor.";
+            ErrorMessage = Text("Save canceled. Your changes are still in the editor.");
             return false;
         }
         catch (Exception exception)
         {
             // The edit buffer is kept untouched, so the user can retry without retyping anything.
-            ErrorMessage = "Could not save the rules file. Your changes are still in the editor. Check the data directory permissions and try again.";
+            ErrorMessage = Text("Could not save the rules file. Your changes are still in the editor. Check the data directory permissions and try again.");
             ErrorDetail = exception.Message;
             return false;
         }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MailClassifier.Tests.Kev;
 using MailClassifier.Web.Configuration;
+using MailClassifier.Web.Localization;
 using MailClassifier.Web.Models;
 using MailClassifier.Web.Services;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -11,34 +12,24 @@ namespace MailClassifier.Tests;
 
 public sealed class SampleClassificationTests(ITestOutputHelper output)
 {
-    private static readonly IReadOnlyList<SampleEmail> EnglishSamples = new SampleEmailProvider().GetSamples();
-    private static readonly IReadOnlyList<PolishEmail> PolishSamples =
-        JsonSerializer.Deserialize<PolishEmail[]>(
-            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "polish-emails.json")),
-            new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+    private static readonly SampleEmailProvider Samples = new();
 
-    public static IEnumerable<object[]> SampleIds => EnglishSamples.Select(sample => new object[] { sample.Id });
+    public static IEnumerable<object[]> SampleIds => Samples.GetSamples().Select(sample => new object[] { sample.Id });
 
     [Theory]
     [Trait("SampleLanguage", "English")]
     [MemberData(nameof(SampleIds))]
-    public Task ClassifiesEnglishSample(string sampleId)
-    {
-        var sample = EnglishSamples.Single(email => email.Id == sampleId);
-        return ClassifyAsync(sample.Id, sample.Subject, sample.Body);
-    }
+    public Task ClassifiesEnglishSample(string sampleId) => ClassifyAsync(AppLanguage.English, sampleId);
 
     [Theory]
     [Trait("SampleLanguage", "Polish")]
     [MemberData(nameof(SampleIds))]
-    public Task ClassifiesPolishSample(string sampleId)
-    {
-        var sample = PolishSamples.Single(email => email.Id == sampleId);
-        return ClassifyAsync(sample.Id, sample.Subject, sample.Body);
-    }
+    public Task ClassifiesPolishSample(string sampleId) => ClassifyAsync(AppLanguage.Polish, sampleId);
 
-    private async Task ClassifyAsync(string sampleId, string subject, string body)
+    private async Task ClassifyAsync(AppLanguage language, string sampleId)
     {
+        var sample = Samples.GetSamples(language).Single(email => email.Id == sampleId);
+        var rules = DefaultRules.Create(language);
         var liveAddress = Environment.GetEnvironmentVariable("MAILCLASSIFIER_TEST_KEV_URL");
         var options = liveAddress is null ? new KevOptions() : new KevOptions
         {
@@ -54,7 +45,7 @@ public sealed class SampleClassificationTests(ITestOutputHelper output)
         http.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
 
         var client = new KevClient(http, Options.Create(options), NullLogger<KevClient>.Instance);
-        var outcome = await new ClassificationService(client).ClassifyAsync(subject, body, DefaultRules.Create());
+        var outcome = await new ClassificationService(client).ClassifyAsync(sample.Subject, sample.Body, rules);
 
         Assert.True(outcome.IsSuccess, outcome.Error?.TechnicalDetail);
         Assert.Equal(200, outcome.Diagnostics.StatusCode);
@@ -64,8 +55,15 @@ public sealed class SampleClassificationTests(ITestOutputHelper output)
 
         using var request = JsonDocument.Parse(outcome.Diagnostics.RequestJson!);
         var state = request.RootElement.GetProperty("state");
-        Assert.Equal(subject, state.GetProperty("subject").GetString());
-        Assert.Equal(body, state.GetProperty("body").GetString());
+        var questions = request.RootElement.GetProperty("questions");
+        var category = questions.GetProperty("mail_type");
+        var urgency = questions.GetProperty("urgency");
+        Assert.Equal(sample.Subject, state.GetProperty("subject").GetString());
+        Assert.Equal(sample.Body, state.GetProperty("body").GetString());
+        Assert.Equal(rules.MailTypeInstructions, category.GetProperty("instructions").GetString());
+        Assert.Equal(rules.UrgencyInstructions, urgency.GetProperty("instructions").GetString());
+        Assert.Equal(rules.Categories[0].Description, category.GetProperty("criteria").GetProperty("invoice").GetString());
+        Assert.Equal(rules.UrgencyLevels[0].Description, urgency.GetProperty("criteria").GetProperty("low").GetString());
 
         output.WriteLine(JsonSerializer.Serialize(new
         {
@@ -78,5 +76,4 @@ public sealed class SampleClassificationTests(ITestOutputHelper output)
         }));
     }
 
-    private sealed record PolishEmail(string Id, string Subject, string Body);
 }

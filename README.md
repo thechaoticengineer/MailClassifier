@@ -36,7 +36,8 @@ In a second terminal, run the app from the MailClassifier repository root.
 dotnet run --project src/MailClassifier.Web
 ```
 
-Open the app and select **Check connection** to see whether it can reach Kev.
+Open the app and select **Check connection** to see whether it can reach Kev. Choose **English** or **Polski**
+in the header to switch the interface, sample emails, category and urgency labels, and prompts together.
 [Open Mail Classifier](http://localhost:5293)
 
 For a headless run, set the Development environment so the Blazor assets are served without a launch profile.
@@ -53,7 +54,7 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/MailClassifier.Web -
    for `invoice` and `refund`.
 3. Keep the email fixed and edit a category description under **Classification rules**. Select **Save**, run it
    again, and open **Diagnostics** to compare the JSON sent to Kev with its response. Use **Restore defaults**
-   and **Save** to load the English defaults, including when you already have saved rules from an earlier version.
+   and **Save** to load the defaults for the selected language.
 
 **Cancel** cancels an in-flight call and **Clear** clears the form. If a call fails, the email stays in the
 form so you can retry. Editing the email or saving different rules clears the previous result.
@@ -61,8 +62,7 @@ form so you can retry. Editing the email or saving different rules clears the pr
 ## English and Polish examples
 
 The two sets cover the same 12 scenarios, including invoice-versus-refund and access-versus-outage cases.
-Both use the same English classification rules. Choose an English sample in the app, or paste the subject and
-body of a Polish sample from the test data. [Polish test emails](tests/MailClassifier.Tests/Fixtures/polish-emails.json)
+Pick a sample in either mode to run it with that language's category and urgency instructions.
 
 The recorded Kev run lists the category, urgency, confidence, and model latency for each email.
 [Verification record](docs/verification.md)
@@ -86,11 +86,12 @@ command-line arguments.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `Rules:FilePath` | `data/rules.json` | Location of the editable rules JSON file. A relative path is resolved against the application's content root, so by default the file is `src/MailClassifier.Web/data/rules.json`. An absolute path is used as is. |
+| `Rules:FilePath` | `data/rules.json` | Original rules path. The app saves separate files at `data/rules.en.json` and `data/rules.pl.json` by default. Relative paths start at the application content root. |
+| `Rules:LegacyLanguage` | `Polish` | Mode that can read the original rules file when its own file is absent. Set to `English` if the original file contains English custom rules. |
 
-If the file is missing or damaged, the built-in defaults are used. The category and urgency ids are fixed:
-unknown ids in the file are dropped and missing ones are restored. Writes are atomic (a temporary file is
-replaced over the target). The `data/` directory is git-ignored.
+Each mode starts from its built-in defaults when it has no usable rules file. It restores missing categories and
+urgency levels from those defaults and keeps the configured labels, descriptions, and prompts. Saving replaces
+the active language's file atomically. The original shared rules file is preserved.
 
 ### Overriding a setting
 
@@ -236,17 +237,16 @@ Kev's `KEV_DTYPE` environment variable and other options are described in its RE
 **The page loads but buttons do nothing.** The app was probably started without the Development
 environment and without a launch profile. Use the headless command under [Run Mail Classifier](#run-mail-classifier).
 
-**Where are my rules?** In the JSON file set by `Rules:FilePath`, by default
-`src/MailClassifier.Web/data/rules.json`. The app writes it when you select **Save**. Use **Restore defaults**
-and **Save** to replace the saved rules with the defaults.
+**Where are my rules?** The default files are `src/MailClassifier.Web/data/rules.en.json` and
+`src/MailClassifier.Web/data/rules.pl.json`. Use **Restore defaults** and **Save** to reset the active mode's rules.
 
 **Malformed or unexpected answers.** The app keeps the email. Open **Diagnostics**
 to see the real response body.
 
 ## Tests
 
-Run the full xUnit suite with Kev offline. The language-filtered tests exercise the same classification flow
-and check that the original subject and body reach Kev unchanged.
+Run the full xUnit suite with Kev offline. Each language filter tests the matching samples, category and
+urgency prompts, and option descriptions sent to Kev.
 
 ```bash
 dotnet test MailClassifier.sln
@@ -273,6 +273,8 @@ src/
     Models/                     domain types: categories, urgency levels, rules, results, sample emails, Kev wire DTOs
     Services/                   Kev HTTP client, classification service, rules store and service, sample emails
     Configuration/              options classes (Kev, Rules), default rules, DI registration
+    Localization/               supported languages and interface translations
+    Samples/                    Polish sample emails
     wwwroot/                    plain CSS and static assets
 tests/
   MailClassifier.Tests/         xUnit tests (rules, persistence, Kev client mapping, orchestration, samples)

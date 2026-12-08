@@ -1,9 +1,10 @@
+using MailClassifier.Web.Localization;
 using MailClassifier.Web.Models;
 
 namespace MailClassifier.Web.Configuration;
 
 /// <summary>
-/// The single source of the canonical identifiers, their order and the default English texts.
+/// Defines the canonical identifiers, their order, and the default rules for each language.
 /// Persisted files are never trusted for identifiers or ordering; only the editable texts
 /// are taken from them.
 /// </summary>
@@ -60,7 +61,10 @@ public static class DefaultRules
         """;
 
     /// <summary>Creates a fresh, independent copy of the seed rules.</summary>
-    public static ClassificationRules Create() => new()
+    public static ClassificationRules Create(AppLanguage language = AppLanguage.English) =>
+        language == AppLanguage.Polish ? PolishDefaultRules.Create() : CreateEnglish();
+
+    private static ClassificationRules CreateEnglish() => new()
     {
         MailTypeInstructions = MailTypeInstructions,
         UrgencyInstructions = UrgencyInstructions,

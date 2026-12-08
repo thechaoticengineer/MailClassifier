@@ -7,25 +7,25 @@
             <div></div>
         </div>
         <p class="components-reconnect-first-attempt-visible">
-            Reconnecting to the server…
+            @Text("Reconnecting to the server…")
         </p>
         <p class="components-reconnect-repeated-attempt-visible">
-            Could not reconnect. Retrying in <span id="components-seconds-to-next-attempt"></span> s.
+            @Text("Could not reconnect. Retrying in") <span id="components-seconds-to-next-attempt"></span> s.
         </p>
         <p class="components-reconnect-failed-visible">
-            Could not reconnect.<br />Try again or reload the page.
+            @Text("Could not reconnect.")<br />@Text("Try again or reload the page.")
         </p>
         <button id="components-reconnect-button" class="components-reconnect-failed-visible">
-            Try again
+            @Text("Try again")
         </button>
         <p class="components-pause-visible">
-            The server paused this session.
+            @Text("The server paused this session.")
         </p>
         <p class="components-resume-failed-visible">
-            Could not resume the session.<br />Try again or reload the page.
+            @Text("Could not resume the session.")<br />@Text("Try again or reload the page.")
         </p>
         <button id="components-resume-button" class="components-pause-visible components-resume-failed-visible">
-            Resume
+            @Text("Resume")
         </button>
     </div>
 </dialog>

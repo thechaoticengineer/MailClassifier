@@ -2,7 +2,13 @@
 
 <div class="page">
     <header class="app-header">
-        <span class="app-title">Mail Classifier</span>
+        <div class="app-header-start">
+            <span class="app-title">@Text("Mail Classifier")</span>
+            <nav class="language-switch" aria-label="@Text("Language")" data-enhance-nav="false">
+                <a href="language/en" lang="en" hreflang="en" aria-current="@(AppLanguages.Current == AppLanguage.English ? "true" : null)">English</a>
+                <a href="language/pl" lang="pl" hreflang="pl" aria-current="@(AppLanguages.Current == AppLanguage.Polish ? "true" : null)">Polski</a>
+            </nav>
+        </div>
 
         @* The header status runs as its own interactive island, independent of the page, so a
            connection check never interferes with a classification in flight. *@
@@ -15,7 +21,7 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unexpected error occurred.
-    <a href="." class="reload">Reload the page</a>
-    <span class="dismiss" title="Dismiss">🗙</span>
+    @Text("An unexpected error occurred.")
+    <a href="." class="reload">@Text("Reload the page")</a>
+    <span class="dismiss" title="@Text("Dismiss")">🗙</span>
 </div>

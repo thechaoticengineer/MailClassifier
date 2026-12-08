@@ -1,3 +1,4 @@
+using MailClassifier.Web.Localization;
 using MailClassifier.Web.Services;
 using Microsoft.Extensions.Options;
 
@@ -8,7 +9,7 @@ public static class RulesServiceCollectionExtensions
 {
     /// <summary>
     /// Binds <see cref="RulesOptions"/> from the "Rules" configuration section and registers the
-    /// rules store, the cached rules service and the sample email provider as singletons.
+    /// rules store and cached rules service for each language.
     /// </summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configuration">The application configuration.</param>
@@ -26,11 +27,26 @@ public static class RulesServiceCollectionExtensions
 
         services.Configure<RulesOptions>(configuration.GetSection(RulesOptions.SectionName));
 
-        services.AddSingleton<IRulesStore>(serviceProvider => new JsonFileRulesStore(
-            serviceProvider.GetRequiredService<IOptions<RulesOptions>>(),
-            contentRootPath,
-            serviceProvider.GetRequiredService<ILogger<JsonFileRulesStore>>()));
-        services.AddSingleton<RulesService>();
+        foreach (var language in Enum.GetValues<AppLanguage>())
+        {
+            services.AddKeyedSingleton<IRulesStore>(language, (serviceProvider, _) =>
+            {
+                var options = serviceProvider.GetRequiredService<IOptions<RulesOptions>>().Value;
+                var originalPath = string.IsNullOrWhiteSpace(options.FilePath) ? RulesOptions.DefaultFilePath : options.FilePath;
+                var filePath = Path.ChangeExtension(originalPath, $"{language.Code()}.json");
+                return new JsonFileRulesStore(
+                    Options.Create(new RulesOptions { FilePath = filePath }),
+                    contentRootPath,
+                    serviceProvider.GetRequiredService<ILogger<JsonFileRulesStore>>(),
+                    language,
+                    language == options.LegacyLanguage ? originalPath : null);
+            });
+            services.AddKeyedSingleton<RulesService>(language, (serviceProvider, _) =>
+                new RulesService(serviceProvider.GetRequiredKeyedService<IRulesStore>(language)));
+        }
+
+        services.AddScoped<RulesService>(serviceProvider =>
+            serviceProvider.GetRequiredKeyedService<RulesService>(AppLanguages.Current));
         services.AddSingleton<ISampleEmailProvider, SampleEmailProvider>();
 
         return services;

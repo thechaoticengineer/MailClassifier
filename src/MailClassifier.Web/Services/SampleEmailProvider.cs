@@ -1,15 +1,18 @@
+using System.Text.Json;
+using MailClassifier.Web.Localization;
 using MailClassifier.Web.Models;
 
 namespace MailClassifier.Web.Services;
 
 /// <summary>
-/// Twelve synthetic English sample emails: one for each category plus two deliberately borderline
-/// cases. All names, companies, numbers and addresses are invented. Samples only fill the form;
-/// they are never used as ready-made classification answers.
+/// Twelve synthetic scenarios in English and Polish, one for each category and two borderline cases.
+/// All names, companies, numbers, and addresses are invented.
 /// </summary>
 public sealed class SampleEmailProvider : ISampleEmailProvider
 {
-    private static readonly IReadOnlyList<SampleEmail> Samples =
+    private static readonly Lazy<IReadOnlyList<SampleEmail>> PolishSamples = new(LoadPolishSamples);
+
+    private static readonly IReadOnlyList<SampleEmail> EnglishSamples =
     [
         new SampleEmail(
             "invoice",
@@ -157,5 +160,14 @@ public sealed class SampleEmailProvider : ISampleEmailProvider
             """),
     ];
 
-    public IReadOnlyList<SampleEmail> GetSamples() => Samples;
+    public IReadOnlyList<SampleEmail> GetSamples(AppLanguage language = AppLanguage.English) =>
+        language == AppLanguage.Polish ? PolishSamples.Value : EnglishSamples;
+
+    private static IReadOnlyList<SampleEmail> LoadPolishSamples()
+    {
+        using var resource = typeof(SampleEmailProvider).Assembly.GetManifestResourceStream("MailClassifier.Web.Samples.polish-emails.json")
+            ?? throw new InvalidOperationException("The Polish sample emails are missing.");
+        return JsonSerializer.Deserialize<SampleEmail[]>(resource, JsonSerializerOptions.Web)
+            ?? throw new InvalidOperationException("The Polish sample email list is empty.");
+    }
 }

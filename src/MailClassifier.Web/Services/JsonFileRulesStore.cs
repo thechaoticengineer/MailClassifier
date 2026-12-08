@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using MailClassifier.Web.Configuration;
+using MailClassifier.Web.Localization;
 using MailClassifier.Web.Models;
 using Microsoft.Extensions.Options;
 
@@ -21,27 +22,31 @@ public sealed class JsonFileRulesStore : IRulesStore
     };
 
     private readonly string _filePath;
+    private readonly string? _legacyFilePath;
+    private readonly AppLanguage _language;
     private readonly ILogger<JsonFileRulesStore> _logger;
 
     public JsonFileRulesStore(
         IOptions<RulesOptions> options,
         string contentRootPath,
-        ILogger<JsonFileRulesStore> logger)
+        ILogger<JsonFileRulesStore> logger,
+        AppLanguage language = AppLanguage.English,
+        string? legacyFilePath = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentException.ThrowIfNullOrWhiteSpace(contentRootPath);
 
         _logger = logger;
+        _language = language;
 
         var configuredPath = options.Value.FilePath;
         if (string.IsNullOrWhiteSpace(configuredPath))
         {
-            configuredPath = new RulesOptions().FilePath;
+            configuredPath = RulesOptions.DefaultFilePath;
         }
 
-        _filePath = Path.IsPathRooted(configuredPath)
-            ? Path.GetFullPath(configuredPath)
-            : Path.GetFullPath(Path.Combine(contentRootPath, configuredPath));
+        _filePath = Path.GetFullPath(Path.Combine(contentRootPath, configuredPath));
+        _legacyFilePath = legacyFilePath is null ? null : Path.GetFullPath(Path.Combine(contentRootPath, legacyFilePath));
     }
 
     /// <summary>Absolute path of the rules file, resolved once during construction.</summary>
@@ -49,19 +54,20 @@ public sealed class JsonFileRulesStore : IRulesStore
 
     public async Task<ClassificationRules> LoadAsync(CancellationToken cancellationToken)
     {
-        if (!File.Exists(_filePath))
+        var path = File.Exists(_filePath) ? _filePath : _legacyFilePath;
+        if (path is null || !File.Exists(path))
         {
             _logger.LogInformation(
                 "Rules file {FilePath} not found, using the built-in default rules.",
                 _filePath);
-            return DefaultRules.Create();
+            return DefaultRules.Create(_language);
         }
 
         ClassificationRules? persisted;
         try
         {
             await using var stream = new FileStream(
-                _filePath,
+                path,
                 FileMode.Open,
                 FileAccess.Read,
                 FileShare.Read,
@@ -77,9 +83,9 @@ public sealed class JsonFileRulesStore : IRulesStore
             // The message is logged without any file content so that edited rule texts stay out of the log.
             _logger.LogWarning(
                 "Rules file {FilePath} could not be read ({Reason}), using the built-in default rules.",
-                _filePath,
+                path,
                 exception.GetType().Name);
-            return DefaultRules.Create();
+            return DefaultRules.Create(_language);
         }
 
         return Reconcile(persisted);
@@ -130,9 +136,9 @@ public sealed class JsonFileRulesStore : IRulesStore
     /// Projects the editable fields of the persisted rules onto the canonical entries. Unknown
     /// identifiers are dropped, missing ones come back from the defaults and the order is fixed.
     /// </summary>
-    private static ClassificationRules Reconcile(ClassificationRules? persisted)
+    private ClassificationRules Reconcile(ClassificationRules? persisted)
     {
-        var reconciled = DefaultRules.Create();
+        var reconciled = DefaultRules.Create(_language);
         if (persisted is null)
         {
             return reconciled;

@@ -9,4 +9,8 @@
     <UserSecretsId>mail-classifier-web-9f1c4b2a</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Samples/polish-emails.json" />
+  </ItemGroup>
+
 </Project>

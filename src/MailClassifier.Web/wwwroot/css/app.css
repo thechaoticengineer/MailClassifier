@@ -111,6 +111,33 @@ input:focus, textarea:focus, select:focus {
     padding: 1rem;
 }
 
+.app-header-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.language-switch {
+    display: inline-flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.45rem;
+}
+
+.language-switch a {
+    padding: 0.15rem 0.55rem;
+    border-radius: 0.25rem;
+}
+
+.language-switch a[aria-current="true"] {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
 /* Screen layout: two columns that collapse to one on narrow viewports. */
 .screen-heading {
     margin-top: 0;

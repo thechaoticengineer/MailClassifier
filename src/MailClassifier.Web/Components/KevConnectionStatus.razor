@@ -7,13 +7,13 @@
 @* Connection indicator of the page header. It owns its own cancellation token, so checking the
    connection never blocks or cancels a classification that is in flight. *@
 <div class="connection-status">
-    <span class="connection-label">Kev connection</span>
+    <span class="connection-label">@Text("Kev connection")</span>
     <span class="connection-badge connection-@StateSlug()" role="status">@StateText()</span>
 
     @if (_state == KevConnectionState.Connected && _info is not null)
     {
         <span class="connection-detail">
-            Address <span class="connection-value">@_info.BaseAddress</span>
+            @Text("Address") <span class="connection-value">@_info.BaseAddress</span>
         </span>
         <span class="connection-detail">
             Model <span class="connection-value">@_info.ConfiguredModel</span>
@@ -24,7 +24,7 @@
             class="button-secondary"
             disabled="@_isChecking"
             @onclick="CheckAsync">
-        Check connection
+        @Text("Check connection")
     </button>
 </div>
 
@@ -72,23 +72,23 @@
             _state = KevConnectionState.Connected;
             _info = info;
             _message = info.AvailableModels.Count > 0
-                ? $"Connected to Kev. Available models: {string.Join(", ", info.AvailableModels)}."
-                : "Connected to Kev. The server returned no model names.";
+                ? Text("Connected to Kev. Available models: {0}.", string.Join(", ", info.AvailableModels))
+                : Text("Connected to Kev. The server returned no model names.");
         }
         else
         {
             _state = KevConnectionState.Disconnected;
             _info = null;
-            _message = result.Error?.UserMessage ?? "Could not check the connection to Kev.";
+            _message = result.Error?.UserMessage ?? Text("Could not check the connection to Kev.");
         }
 
         // The check is a real call, so it belongs in the diagnostics panel like any other.
         CallLog.Record(new KevCallRecord
         {
-            OperationLabel = "Connection check (GET /v1/models)",
+            OperationLabel = Text("Connection check (GET /v1/models)"),
             IsSuccess = result.IsSuccess,
             StatusText = result.IsSuccess
-                ? "Kev returned a valid response."
+                ? Text("Kev returned a valid response.")
                 : DescribeErrorKind(result.Error?.Kind),
             Diagnostics = result.Diagnostics,
         });
@@ -96,10 +96,10 @@
 
     private string StateText() => _state switch
     {
-        KevConnectionState.Checking => "Checking…",
-        KevConnectionState.Connected => "Connected",
-        KevConnectionState.Disconnected => "Disconnected",
-        _ => "Unchecked",
+        KevConnectionState.Checking => Text("Checking…"),
+        KevConnectionState.Connected => Text("Connected"),
+        KevConnectionState.Disconnected => Text("Disconnected"),
+        _ => Text("Unchecked"),
     };
 
     private string StateSlug() => _state switch
@@ -112,13 +112,13 @@
 
     private static string DescribeErrorKind(KevErrorKind? kind) => kind switch
     {
-        KevErrorKind.NoConnection => "Could not connect to Kev.",
-        KevErrorKind.Timeout => "The request timed out.",
-        KevErrorKind.Canceled => "Connection check canceled.",
-        KevErrorKind.HttpError => "Kev returned an HTTP error.",
-        KevErrorKind.MalformedResponse => "Kev returned an unexpected response.",
-        KevErrorKind.InvalidRequest => "Invalid connection settings.",
-        _ => "Connection check failed.",
+        KevErrorKind.NoConnection => Text("Could not connect to Kev."),
+        KevErrorKind.Timeout => Text("The request timed out."),
+        KevErrorKind.Canceled => Text("Connection check canceled."),
+        KevErrorKind.HttpError => Text("Kev returned an HTTP error."),
+        KevErrorKind.MalformedResponse => Text("Kev returned an unexpected response."),
+        KevErrorKind.InvalidRequest => Text("Invalid connection settings."),
+        _ => Text("Connection check failed."),
     };
 
     public void Dispose()

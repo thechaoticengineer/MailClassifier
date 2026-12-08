@@ -1,4 +1,5 @@
 using MailClassifier.Web.Models;
+using static MailClassifier.Web.Localization.AppText;
 
 namespace MailClassifier.Web.Services;
 
@@ -26,7 +27,7 @@ public sealed class ClassificationOutcome
         TotalElapsedMs = totalElapsedMs;
     }
 
-    /// <summary>True only when <see cref="Result"/> holds an answer produced by the model.</summary>
+    /// <summary>True only when <see cref=Text("Result")/> holds an answer produced by the model.</summary>
     public bool IsSuccess => Result is not null;
 
     /// <summary>The model's answer, or null when the attempt failed.</summary>
@@ -58,7 +59,7 @@ public sealed class ClassificationOutcome
         KevDiagnostics diagnostics,
         ClassificationRules rules,
         double totalElapsedMs) =>
-        new(result, null, "Classification complete.", diagnostics, rules, totalElapsedMs);
+        new(result, null, Text("Classification complete."), diagnostics, rules, totalElapsedMs);
 
     public static ClassificationOutcome Failure(
         KevError error,

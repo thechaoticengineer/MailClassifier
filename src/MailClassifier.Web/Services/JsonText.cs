@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using static MailClassifier.Web.Localization.AppText;
 
 namespace MailClassifier.Web.Services;
 
@@ -15,7 +16,7 @@ public static class JsonText
     public const int MaxFormattedLength = 64 * 1024;
 
     /// <summary>Marker appended when the formatted text had to be cut off.</summary>
-    public const string TruncationMarker = "\n… (truncated)";
+    public static string TruncationMarker => "\n" + Text("… (truncated)");
 
     private static readonly JsonSerializerOptions PrettyOptions = new()
     {

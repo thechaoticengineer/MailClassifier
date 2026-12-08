@@ -5,12 +5,12 @@
 @* Collapsible editor of the rules. Technical identifiers are shown read-only; only the
    display names, descriptions and the two instruction texts can be changed. *@
 <details class="collapsible">
-    <summary>Classification rules</summary>
+    <summary>@Text("Classification rules")</summary>
 
     <div class="collapsible-body">
         @if (!_model.IsLoaded)
         {
-            <p class="hint">Loading rules…</p>
+            <p class="hint">@Text("Loading rules…")</p>
         }
         else
         {
@@ -37,16 +37,16 @@
 
                         @if (_model.ErrorDetail is { Length: > 0 } detail)
                         {
-                            <p class="hint">Technical details: @detail</p>
+                            <p class="hint">@Text("Technical details: {0}", detail)</p>
                         }
                     </div>
                 }
             </div>
 
             <div class="field">
-                <label for="mail-type-instructions">Category instructions</label>
+                <label for="mail-type-instructions">@Text("Category instructions")</label>
                 <p id="mail-type-instructions-hint" class="hint">
-                    Kev answers each question independently. Include all the instructions needed to choose a category.
+                    @Text("Kev answers each question independently. Include all the instructions needed to choose a category.")
                 </p>
                 <textarea id="mail-type-instructions"
                           rows="8"
@@ -56,9 +56,9 @@
             </div>
 
             <div class="field">
-                <label for="urgency-instructions">Urgency instructions</label>
+                <label for="urgency-instructions">@Text("Urgency instructions")</label>
                 <p id="urgency-instructions-hint" class="hint">
-                    Include all the instructions needed to assess urgency. Kev answers this question independently of the category.
+                    @Text("Include all the instructions needed to assess urgency. Kev answers this question independently of the category.")
                 </p>
                 <textarea id="urgency-instructions"
                           rows="8"
@@ -67,9 +67,9 @@
                           @bind:event="oninput"></textarea>
             </div>
 
-            <h3>Categories</h3>
+            <h3>@Text("Categories")</h3>
             <p class="hint">
-                Kev uses the descriptions to choose a category.
+                @Text("Kev uses the descriptions to choose a category.")
             </p>
 
             <div class="rules-rows">
@@ -77,12 +77,12 @@
                 {
                     <div class="rules-row" @key="category.Id">
                         <div class="rules-id">
-                            <span class="rules-id-label">Fixed ID</span>
+                            <span class="rules-id-label">@Text("Fixed ID")</span>
                             <span class="rules-id-value">@category.Id</span>
                         </div>
 
                         <div class="field">
-                            <label for="category-name-@category.Id">Display name</label>
+                            <label for="category-name-@category.Id">@Text("Display name")</label>
                             <input id="category-name-@category.Id"
                                    type="text"
                                    autocomplete="off"
@@ -91,7 +91,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="category-description-@category.Id">Description for Kev</label>
+                            <label for="category-description-@category.Id">@Text("Description for Kev")</label>
                             <textarea id="category-description-@category.Id"
                                       rows="3"
                                       @bind="category.Description"
@@ -101,9 +101,9 @@
                 }
             </div>
 
-            <h3>Urgency levels</h3>
+            <h3>@Text("Urgency levels")</h3>
             <p class="hint">
-                Kev uses the descriptions to choose an urgency level.
+                @Text("Kev uses the descriptions to choose an urgency level.")
             </p>
 
             <div class="rules-rows">
@@ -111,12 +111,12 @@
                 {
                     <div class="rules-row" @key="level.Id">
                         <div class="rules-id">
-                            <span class="rules-id-label">Fixed ID</span>
+                            <span class="rules-id-label">@Text("Fixed ID")</span>
                             <span class="rules-id-value">@level.Id</span>
                         </div>
 
                         <div class="field">
-                            <label for="urgency-name-@level.Id">Display name</label>
+                            <label for="urgency-name-@level.Id">@Text("Display name")</label>
                             <input id="urgency-name-@level.Id"
                                    type="text"
                                    autocomplete="off"
@@ -125,7 +125,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="urgency-description-@level.Id">Description for Kev</label>
+                            <label for="urgency-description-@level.Id">@Text("Description for Kev")</label>
                             <textarea id="urgency-description-@level.Id"
                                       rows="3"
                                       @bind="level.Description"
@@ -140,13 +140,13 @@
                         class="button-primary"
                         disabled="@_model.IsSaving"
                         @onclick="SaveAsync">
-                    Save
+                    @Text("Save")
                 </button>
                 <button type="button"
                         class="button-secondary"
                         disabled="@_model.IsSaving"
                         @onclick="RestoreDefaults">
-                    Restore defaults
+                    @Text("Restore defaults")
                 </button>
             </div>
         }
@@ -158,7 +158,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _model = new RulesEditorModel(RulesService);
+        _model = new RulesEditorModel(RulesService, AppLanguages.Current);
         await _model.LoadAsync();
     }
 

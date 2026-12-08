@@ -1,21 +1,20 @@
 @page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Error</PageTitle>
+<PageTitle>@Text("Error")</PageTitle>
 
-<h1>Something went wrong</h1>
-<p>An unexpected error occurred while processing the request.</p>
+<h1>@Text("Something went wrong")</h1>
+<p>@Text("An unexpected error occurred while processing the request.")</p>
 
 @if (ShowRequestId)
 {
     <p>
-        <strong>Request ID</strong> <code>@RequestId</code>
+        <strong>@Text("Request ID")</strong> <code>@RequestId</code>
     </p>
 }
 
 <p>
-    To see error details locally, set <strong>ASPNETCORE_ENVIRONMENT</strong> to
-    <strong>Development</strong> and restart the app.
+    @Text("To see error details locally, set ASPNETCORE_ENVIRONMENT to Development and restart the app.")
 </p>
 
 @code{

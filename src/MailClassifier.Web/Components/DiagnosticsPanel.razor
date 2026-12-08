@@ -8,77 +8,77 @@
    HTML-encoded and can never become markup. The diagnostics data carries no HTTP headers, so the
    optional API key cannot appear here. *@
 <details class="collapsible">
-    <summary>Diagnostics</summary>
+    <summary>@Text("Diagnostics")</summary>
 
     <div class="collapsible-body">
         @if (CallLog.Last is not { } record)
         {
             <p class="hint">
-                Classify an email or check the connection to see the latest request and response.
+                @Text("Classify an email or check the connection to see the latest request and response.")
             </p>
         }
         else
         {
             <dl class="diagnostics-meta">
-                <dt>Operation</dt>
+                <dt>@Text("Operation")</dt>
                 <dd>@record.OperationLabel</dd>
 
-                <dt>Result</dt>
+                <dt>@Text("Result")</dt>
                 <dd>@record.StatusText</dd>
 
-                <dt>Endpoint</dt>
+                <dt>@Text("Endpoint")</dt>
                 <dd>@OrMissing(record.Diagnostics.Endpoint)</dd>
 
-                <dt>HTTP status</dt>
+                <dt>@Text("HTTP status")</dt>
                 <dd>@(record.Diagnostics.StatusCode is { } status ? status.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
 
-                <dt>Total request time</dt>
+                <dt>@Text("Total request time")</dt>
                 <dd>@(record.Diagnostics.ElapsedMs is { } elapsed ? FormatMilliseconds(elapsed) : Missing)</dd>
 
-                <dt>Server latency</dt>
+                <dt>@Text("Server latency")</dt>
                 <dd>@(record.ServerLatencyMs is { } latency ? FormatMilliseconds(latency) : Missing)</dd>
 
-                <dt>Input tokens</dt>
+                <dt>@Text("Input tokens")</dt>
                 <dd>@(record.Usage is { } inputUsage ? inputUsage.InputTokens.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
 
-                <dt>Output tokens</dt>
+                <dt>@Text("Output tokens")</dt>
                 <dd>@(record.Usage is { } outputUsage ? outputUsage.OutputTokens.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
             </dl>
 
-            <h3>Request body (JSON)</h3>
+            <h3>@Text("Request body (JSON)")</h3>
             @if (JsonText.Format(record.Diagnostics.RequestJson) is { Length: > 0 } requestJson)
             {
                 <pre class="diagnostics-payload">@requestJson</pre>
             }
             else
             {
-                <p class="hint">This GET request had no body.</p>
+                <p class="hint">@Text("This GET request had no body.")</p>
             }
 
-            <h3>Response body</h3>
+            <h3>@Text("Response body")</h3>
             @if (JsonText.Format(record.Diagnostics.ResponseBody) is { Length: > 0 } responseBody)
             {
                 <pre class="diagnostics-payload">@responseBody</pre>
 
                 @if (record.Diagnostics.ResponseTruncated)
                 {
-                    <p class="hint">The response exceeded the preview limit and was truncated.</p>
+                    <p class="hint">@Text("The response exceeded the preview limit and was truncated.")</p>
                 }
             }
             else
             {
-                <p class="hint">The server returned no response body.</p>
+                <p class="hint">@Text("The server returned no response body.")</p>
             }
 
             <p class="hint">
-                Diagnostics capture the request and response bodies only.
+                @Text("Diagnostics capture the request and response bodies only.")
             </p>
         }
     </div>
 </details>
 
 @code {
-    private const string Missing = "Unavailable";
+    private static string Missing => Text("Unavailable");
 
     protected override void OnInitialized() => CallLog.Changed += OnCallLogChanged;
 

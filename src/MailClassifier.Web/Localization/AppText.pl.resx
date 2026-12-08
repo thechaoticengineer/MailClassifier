@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Address">
+    <value>Adres</value>
+  </data>
+  <data name="An unexpected error occurred while processing the request.">
+    <value>Podczas przetwarzania żądania wystąpił nieoczekiwany błąd.</value>
+  </data>
+  <data name="An unexpected error occurred.">
+    <value>Wystąpił nieoczekiwany błąd.</value>
+  </data>
+  <data name="Cancel">
+    <value>Anuluj</value>
+  </data>
+  <data name="Categories">
+    <value>Kategorie</value>
+  </data>
+  <data name="Category">
+    <value>Kategoria</value>
+  </data>
+  <data name="Category confidence">
+    <value>Pewność modelu co do kategorii</value>
+  </data>
+  <data name="Category instructions">
+    <value>Instrukcje dotyczące kategorii</value>
+  </data>
+  <data name="Category instructions are required.">
+    <value>Instrukcje dotyczące kategorii są wymagane.</value>
+  </data>
+  <data name="Category probabilities">
+    <value>Prawdopodobieństwa kategorii</value>
+  </data>
+  <data name="Check connection">
+    <value>Sprawdź połączenie</value>
+  </data>
+  <data name="Checking…">
+    <value>Sprawdzanie…</value>
+  </data>
+  <data name="Classification canceled">
+    <value>Anulowano klasyfikację</value>
+  </data>
+  <data name="Classification complete.">
+    <value>Klasyfikacja zakończona.</value>
+  </data>
+  <data name="Classification failed">
+    <value>Nie udało się sklasyfikować wiadomości</value>
+  </data>
+  <data name="Classification rules">
+    <value>Reguły klasyfikacji</value>
+  </data>
+  <data name="Classification was canceled.">
+    <value>Klasyfikacja została anulowana.</value>
+  </data>
+  <data name="Classify">
+    <value>Klasyfikuj</value>
+  </data>
+  <data name="Classify an email or check the connection to see the latest request and response.">
+    <value>Sklasyfikuj wiadomość lub sprawdź połączenie, aby zobaczyć ostatnie zapytanie i odpowiedź.</value>
+  </data>
+  <data name="Classifying the email…">
+    <value>Klasyfikowanie wiadomości…</value>
+  </data>
+  <data name="Clear">
+    <value>Wyczyść</value>
+  </data>
+  <data name="Confidence is the score Kev reports for its own answer.">
+    <value>Pewność to ocena, którą Kev przypisuje własnej odpowiedzi.</value>
+  </data>
+  <data name="Connected">
+    <value>Połączono</value>
+  </data>
+  <data name="Connected to Kev. Available models: {0}.">
+    <value>Połączono z Kev. Dostępne modele: {0}.</value>
+  </data>
+  <data name="Connected to Kev. The server returned no model names.">
+    <value>Połączono z Kev. Serwer nie zwrócił nazw modeli.</value>
+  </data>
+  <data name="Connection check (GET /v1/models)">
+    <value>Sprawdzenie połączenia (GET /v1/models)</value>
+  </data>
+  <data name="Connection check canceled.">
+    <value>Anulowano sprawdzanie połączenia.</value>
+  </data>
+  <data name="Connection check failed.">
+    <value>Nie udało się sprawdzić połączenia.</value>
+  </data>
+  <data name="Could not check the connection to Kev.">
+    <value>Nie udało się sprawdzić połączenia z Kev.</value>
+  </data>
+  <data name="Could not connect to Kev">
+    <value>Brak połączenia z Kev</value>
+  </data>
+  <data name="Could not connect to Kev at {0}. Check that the server is running.">
+    <value>Nie udało się połączyć z Kev pod adresem {0}. Sprawdź, czy serwer działa.</value>
+  </data>
+  <data name="Could not connect to Kev.">
+    <value>Nie udało się połączyć z Kev.</value>
+  </data>
+  <data name="Could not read the model response. Try again.">
+    <value>Nie udało się odczytać odpowiedzi modelu. Spróbuj ponownie.</value>
+  </data>
+  <data name="Could not reconnect.">
+    <value>Nie udało się wznowić połączenia.</value>
+  </data>
+  <data name="Could not reconnect. Retrying in">
+    <value>Nie udało się połączyć. Kolejna próba za</value>
+  </data>
+  <data name="Could not resume the session.">
+    <value>Nie udało się wznowić sesji.</value>
+  </data>
+  <data name="Could not save the rules file. Your changes are still in the editor. Check the data directory permissions and try again.">
+    <value>Nie udało się zapisać pliku reguł. Zmiany zostały w edytorze. Sprawdź uprawnienia do katalogu danych i spróbuj ponownie.</value>
+  </data>
+  <data name="Could not save your changes. Correct the fields below and try again.">
+    <value>Nie udało się zapisać zmian. Popraw poniższe pola i spróbuj ponownie.</value>
+  </data>
+  <data name="Default rules restored in the editor. Select Save to apply them.">
+    <value>Przywrócono domyślne reguły w edytorze. Kliknij „Zapisz”, aby je zastosować.</value>
+  </data>
+  <data name="Description for Kev">
+    <value>Opis dla Kev</value>
+  </data>
+  <data name="Diagnostics">
+    <value>Diagnostyka</value>
+  </data>
+  <data name="Diagnostics capture the request and response bodies only.">
+    <value>Diagnostyka pokazuje treść zapytania i odpowiedzi.</value>
+  </data>
+  <data name="Disconnected">
+    <value>Brak połączenia</value>
+  </data>
+  <data name="Dismiss">
+    <value>Zamknij</value>
+  </data>
+  <data name="Display name">
+    <value>Nazwa wyświetlana</value>
+  </data>
+  <data name="Email">
+    <value>Wiadomość</value>
+  </data>
+  <data name="Email body">
+    <value>Treść wiadomości</value>
+  </data>
+  <data name="Email classification">
+    <value>Klasyfikacja wiadomości</value>
+  </data>
+  <data name="Email classification (POST /v1/systemone)">
+    <value>Klasyfikacja wiadomości (POST /v1/systemone)</value>
+  </data>
+  <data name="Email subject">
+    <value>Temat wiadomości</value>
+  </data>
+  <data name="Endpoint">
+    <value>Punkt końcowy</value>
+  </data>
+  <data name="Error">
+    <value>Błąd</value>
+  </data>
+  <data name="Fixed ID">
+    <value>Stały identyfikator</value>
+  </data>
+  <data name="HTTP status">
+    <value>Status HTTP</value>
+  </data>
+  <data name="Include all the instructions needed to assess urgency. Kev answers this question independently of the category.">
+    <value>Podaj komplet instrukcji potrzebnych do oceny pilności. Kev odpowiada na to pytanie niezależnie od kategorii.</value>
+  </data>
+  <data name="Input tokens">
+    <value>Tokeny wejściowe</value>
+  </data>
+  <data name="Invalid connection settings.">
+    <value>Nieprawidłowe ustawienia połączenia.</value>
+  </data>
+  <data name="Invalid input">
+    <value>Nieprawidłowe dane wejściowe</value>
+  </data>
+  <data name="Invalid server response">
+    <value>Nieprawidłowa odpowiedź serwera</value>
+  </data>
+  <data name="Kev answers each question independently. Include all the instructions needed to choose a category.">
+    <value>Kev odpowiada na każde pytanie niezależnie. Podaj komplet instrukcji potrzebnych do wyboru kategorii.</value>
+  </data>
+  <data name="Kev connection">
+    <value>Połączenie z Kev</value>
+  </data>
+  <data name="Kev did not respond within {0} seconds. Try again.">
+    <value>Kev nie odpowiedział w ciągu {0} s. Spróbuj ponownie.</value>
+  </data>
+  <data name="Kev returned HTTP {0}. Check the server settings and logs, then try again.">
+    <value>Kev zwrócił kod HTTP {0}. Sprawdź ustawienia i dziennik serwera, a następnie spróbuj ponownie.</value>
+  </data>
+  <data name="Kev returned a valid response.">
+    <value>Kev zwrócił prawidłową odpowiedź.</value>
+  </data>
+  <data name="Kev returned an HTTP error.">
+    <value>Kev zwrócił błąd HTTP.</value>
+  </data>
+  <data name="Kev returned an error">
+    <value>Kev zwrócił błąd</value>
+  </data>
+  <data name="Kev returned an unexpected response format. Try again.">
+    <value>Kev zwrócił odpowiedź w nieoczekiwanym formacie. Spróbuj ponownie.</value>
+  </data>
+  <data name="Kev returned an unexpected response.">
+    <value>Kev zwrócił nieoczekiwaną odpowiedź.</value>
+  </data>
+  <data name="Kev uses the descriptions to choose a category.">
+    <value>Kev korzysta z opisów przy wyborze kategorii.</value>
+  </data>
+  <data name="Kev uses the descriptions to choose an urgency level.">
+    <value>Kev korzysta z opisów przy wyborze poziomu pilności.</value>
+  </data>
+  <data name="Language">
+    <value>Język</value>
+  </data>
+  <data name="Loading rules…">
+    <value>Wczytywanie reguł…</value>
+  </data>
+  <data name="Mail Classifier">
+    <value>Klasyfikator wiadomości</value>
+  </data>
+  <data name="Model response time">
+    <value>Czas odpowiedzi modelu</value>
+  </data>
+  <data name="Operation">
+    <value>Operacja</value>
+  </data>
+  <data name="Output tokens">
+    <value>Tokeny wyjściowe</value>
+  </data>
+  <data name="Page not found">
+    <value>Nie znaleziono strony</value>
+  </data>
+  <data name="Paste an email or choose a sample, then select Classify.">
+    <value>Wklej wiadomość lub wybierz przykład, a następnie kliknij „Klasyfikuj”.</value>
+  </data>
+  <data name="Paste the email body">
+    <value>Wklej treść wiadomości</value>
+  </data>
+  <data name="Reconnecting to the server…">
+    <value>Ponowne łączenie z serwerem…</value>
+  </data>
+  <data name="Reload the page">
+    <value>Odśwież stronę</value>
+  </data>
+  <data name="Request ID">
+    <value>Identyfikator żądania</value>
+  </data>
+  <data name="Request body (JSON)">
+    <value>Treść zapytania (JSON)</value>
+  </data>
+  <data name="Response body">
+    <value>Treść odpowiedzi</value>
+  </data>
+  <data name="Restore defaults">
+    <value>Przywróć domyślne</value>
+  </data>
+  <data name="Result">
+    <value>Wynik</value>
+  </data>
+  <data name="Resume">
+    <value>Wznów</value>
+  </data>
+  <data name="Return to Mail Classifier">
+    <value>Wróć do klasyfikatora</value>
+  </data>
+  <data name="Rules saved. Classify the email again to use the updated rules.">
+    <value>Zapisano reguły. Sklasyfikuj wiadomość ponownie, aby z nich skorzystać.</value>
+  </data>
+  <data name="Sample email">
+    <value>Przykładowa wiadomość</value>
+  </data>
+  <data name="Save">
+    <value>Zapisz</value>
+  </data>
+  <data name="Save canceled. Your changes are still in the editor.">
+    <value>Anulowano zapis. Zmiany zostały w edytorze.</value>
+  </data>
+  <data name="Select a sample">
+    <value>Wybierz przykład</value>
+  </data>
+  <data name="Server latency">
+    <value>Czas odpowiedzi serwera</value>
+  </data>
+  <data name="Something went wrong">
+    <value>Wystąpił błąd</value>
+  </data>
+  <data name="Subject">
+    <value>Temat</value>
+  </data>
+  <data name="Technical details: {0}">
+    <value>Szczegóły techniczne: {0}</value>
+  </data>
+  <data name="The '{0}' category needs a description.">
+    <value>Kategoria „{0}” musi mieć opis.</value>
+  </data>
+  <data name="The '{0}' category needs a display name.">
+    <value>Kategoria „{0}” musi mieć nazwę.</value>
+  </data>
+  <data name="The '{0}' urgency level needs a description.">
+    <value>Poziom pilności „{0}” musi mieć opis.</value>
+  </data>
+  <data name="The '{0}' urgency level needs a display name.">
+    <value>Poziom pilności „{0}” musi mieć nazwę.</value>
+  </data>
+  <data name="The Kev connection settings are invalid.">
+    <value>Ustawienia połączenia z Kev są nieprawidłowe.</value>
+  </data>
+  <data name="The category list">
+    <value>Lista kategorii</value>
+  </data>
+  <data name="The classification rules are invalid. {0}">
+    <value>Reguły klasyfikacji są nieprawidłowe. {0}</value>
+  </data>
+  <data name="The email body is required.">
+    <value>Treść wiadomości jest wymagana.</value>
+  </data>
+  <data name="The email body is required. Paste an email and try again.">
+    <value>Treść wiadomości jest wymagana. Wklej wiadomość i spróbuj ponownie.</value>
+  </data>
+  <data name="The email changed. Select Classify to get a new result.">
+    <value>Wiadomość się zmieniła. Kliknij „Klasyfikuj”, aby uzyskać nowy wynik.</value>
+  </data>
+  <data name="The model returned an answer.">
+    <value>Model zwrócił odpowiedź.</value>
+  </data>
+  <data name="The request timed out">
+    <value>Przekroczono czas oczekiwania</value>
+  </data>
+  <data name="The request timed out.">
+    <value>Przekroczono czas oczekiwania.</value>
+  </data>
+  <data name="The response exceeded the preview limit and was truncated.">
+    <value>Odpowiedź była dłuższa niż limit podglądu i została skrócona.</value>
+  </data>
+  <data name="The rules changed. Classify the email again.">
+    <value>Reguły się zmieniły. Sklasyfikuj wiadomość ponownie.</value>
+  </data>
+  <data name="The server did not return probabilities for this question.">
+    <value>Serwer nie zwrócił prawdopodobieństw dla tego pytania.</value>
+  </data>
+  <data name="The server paused this session.">
+    <value>Serwer wstrzymał tę sesję.</value>
+  </data>
+  <data name="The server returned no response body.">
+    <value>Serwer zwrócił odpowiedź bez treści.</value>
+  </data>
+  <data name="The urgency list">
+    <value>Lista poziomów pilności</value>
+  </data>
+  <data name="This GET request had no body.">
+    <value>Zapytanie GET nie miało treści.</value>
+  </data>
+  <data name="To see error details locally, set ASPNETCORE_ENVIRONMENT to Development and restart the app.">
+    <value>Aby zobaczyć szczegóły błędu lokalnie, ustaw ASPNETCORE_ENVIRONMENT na Development i uruchom aplikację ponownie.</value>
+  </data>
+  <data name="Total request time">
+    <value>Łączny czas zapytania</value>
+  </data>
+  <data name="Try again">
+    <value>Spróbuj ponownie</value>
+  </data>
+  <data name="Try again or reload the page.">
+    <value>Spróbuj ponownie lub odśwież stronę.</value>
+  </data>
+  <data name="Unavailable">
+    <value>Brak danych</value>
+  </data>
+  <data name="Unchecked">
+    <value>Nie sprawdzono</value>
+  </data>
+  <data name="Urgency">
+    <value>Pilność</value>
+  </data>
+  <data name="Urgency confidence">
+    <value>Pewność modelu co do pilności</value>
+  </data>
+  <data name="Urgency instructions">
+    <value>Instrukcje dotyczące pilności</value>
+  </data>
+  <data name="Urgency instructions are required.">
+    <value>Instrukcje dotyczące pilności są wymagane.</value>
+  </data>
+  <data name="Urgency levels">
+    <value>Poziomy pilności</value>
+  </data>
+  <data name="Urgency probabilities">
+    <value>Prawdopodobieństwa poziomów pilności</value>
+  </data>
+  <data name="Your email is still in the form. Edit it or try again.">
+    <value>Wiadomość została w formularzu. Zmień ją lub spróbuj ponownie.</value>
+  </data>
+  <data name="{0} must contain these IDs in order: {1}.">
+    <value>{0} musi zawierać te identyfikatory w podanej kolejności: {1}.</value>
+  </data>
+  <data name="… (truncated)">
+    <value>… (skrócono)</value>
+  </data>
+</root>

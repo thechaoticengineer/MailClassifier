@@ -16,7 +16,6 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <None Update="Fixtures/polish-emails.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

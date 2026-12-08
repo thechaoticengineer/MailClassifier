@@ -1,6 +1,7 @@
 using MailClassifier.Web.Components;
 using MailClassifier.Web.Configuration;
 using MailClassifier.Web.Services;
+using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,8 +32,33 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    RequestCultureProviders = [new CookieRequestCultureProvider()],
+}.SetDefaultCulture("en-US").AddSupportedCultures("en-US", "pl-PL").AddSupportedUICultures("en-US", "pl-PL"));
 
 app.UseAntiforgery();
+
+app.MapGet("/language/{language}", (string language, HttpContext context) =>
+{
+    var culture = language switch
+    {
+        "en" => "en-US",
+        "pl" => "pl-PL",
+        _ => null,
+    };
+
+    if (culture is null)
+    {
+        return Results.NotFound();
+    }
+
+    context.Response.Cookies.Append(
+        CookieRequestCultureProvider.DefaultCookieName,
+        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+        new CookieOptions { HttpOnly = true, IsEssential = true, MaxAge = TimeSpan.FromDays(365), SameSite = SameSiteMode.Lax });
+    return Results.LocalRedirect("/");
+});
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

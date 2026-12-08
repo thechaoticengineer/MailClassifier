@@ -1,4 +1,5 @@
 using MailClassifier.Web.Configuration;
+using static MailClassifier.Web.Localization.AppText;
 
 namespace MailClassifier.Web.Models;
 
@@ -37,36 +38,36 @@ public sealed class ClassificationRules
 
         if (string.IsNullOrWhiteSpace(MailTypeInstructions))
         {
-            errors.Add("Category instructions are required.");
+            errors.Add(Text("Category instructions are required."));
         }
 
         if (string.IsNullOrWhiteSpace(UrgencyInstructions))
         {
-            errors.Add("Urgency instructions are required.");
+            errors.Add(Text("Urgency instructions are required."));
         }
 
         ValidateIds(
             errors,
             Categories.Select(category => category.Id).ToList(),
             DefaultRules.CategoryIds,
-            "The category list");
+            Text("The category list"));
 
         ValidateIds(
             errors,
             UrgencyLevels.Select(level => level.Id).ToList(),
             DefaultRules.UrgencyIds,
-            "The urgency list");
+            Text("The urgency list"));
 
         foreach (var category in Categories)
         {
             if (string.IsNullOrWhiteSpace(category.DisplayName))
             {
-                errors.Add($"The '{category.Id}' category needs a display name.");
+                errors.Add(Text("The '{0}' category needs a display name.", category.Id));
             }
 
             if (string.IsNullOrWhiteSpace(category.Description))
             {
-                errors.Add($"The '{category.Id}' category needs a description.");
+                errors.Add(Text("The '{0}' category needs a description.", category.Id));
             }
         }
 
@@ -74,12 +75,12 @@ public sealed class ClassificationRules
         {
             if (string.IsNullOrWhiteSpace(level.DisplayName))
             {
-                errors.Add($"The '{level.Id}' urgency level needs a display name.");
+                errors.Add(Text("The '{0}' urgency level needs a display name.", level.Id));
             }
 
             if (string.IsNullOrWhiteSpace(level.Description))
             {
-                errors.Add($"The '{level.Id}' urgency level needs a description.");
+                errors.Add(Text("The '{0}' urgency level needs a description.", level.Id));
             }
         }
 
@@ -94,7 +95,7 @@ public sealed class ClassificationRules
     {
         if (!actualIds.SequenceEqual(expectedIds, StringComparer.Ordinal))
         {
-            errors.Add($"{listName} must contain these IDs in order: {string.Join(", ", expectedIds)}.");
+            errors.Add(Text("{0} must contain these IDs in order: {1}.", listName, string.Join(", ", expectedIds)));
         }
     }
 }
