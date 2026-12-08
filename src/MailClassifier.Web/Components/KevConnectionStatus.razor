@@ -7,16 +7,16 @@
 @* Connection indicator of the page header. It owns its own cancellation token, so checking the
    connection never blocks or cancels a classification that is in flight. *@
 <div class="connection-status">
-    <span class="connection-label">Połączenie z Kev:</span>
+    <span class="connection-label">Kev connection</span>
     <span class="connection-badge connection-@StateSlug()" role="status">@StateText()</span>
 
     @if (_state == KevConnectionState.Connected && _info is not null)
     {
         <span class="connection-detail">
-            Adres: <span class="connection-value">@_info.BaseAddress</span>
+            Address <span class="connection-value">@_info.BaseAddress</span>
         </span>
         <span class="connection-detail">
-            Model: <span class="connection-value">@_info.ConfiguredModel</span>
+            Model <span class="connection-value">@_info.ConfiguredModel</span>
         </span>
     }
 
@@ -24,7 +24,7 @@
             class="button-secondary"
             disabled="@_isChecking"
             @onclick="CheckAsync">
-        Sprawdź połączenie
+        Check connection
     </button>
 </div>
 
@@ -72,23 +72,23 @@
             _state = KevConnectionState.Connected;
             _info = info;
             _message = info.AvailableModels.Count > 0
-                ? $"Połączono z serwerem Kev. Modele zgłoszone przez serwer: {string.Join(", ", info.AvailableModels)}."
-                : "Połączono z serwerem Kev. Serwer nie zwrócił listy modeli.";
+                ? $"Connected to Kev. Available models: {string.Join(", ", info.AvailableModels)}."
+                : "Connected to Kev. The server returned no model names.";
         }
         else
         {
             _state = KevConnectionState.Disconnected;
             _info = null;
-            _message = result.Error?.UserMessage ?? "Nie udało się sprawdzić połączenia z serwerem Kev.";
+            _message = result.Error?.UserMessage ?? "Could not check the connection to Kev.";
         }
 
         // The check is a real call, so it belongs in the diagnostics panel like any other.
         CallLog.Record(new KevCallRecord
         {
-            OperationLabel = "Sprawdzenie połączenia (GET /v1/models)",
+            OperationLabel = "Connection check (GET /v1/models)",
             IsSuccess = result.IsSuccess,
             StatusText = result.IsSuccess
-                ? "Serwer odpowiedział poprawnie."
+                ? "Kev returned a valid response."
                 : DescribeErrorKind(result.Error?.Kind),
             Diagnostics = result.Diagnostics,
         });
@@ -96,10 +96,10 @@
 
     private string StateText() => _state switch
     {
-        KevConnectionState.Checking => "sprawdzanie…",
-        KevConnectionState.Connected => "połączono",
-        KevConnectionState.Disconnected => "brak połączenia",
-        _ => "nieznane – nie sprawdzono",
+        KevConnectionState.Checking => "Checking…",
+        KevConnectionState.Connected => "Connected",
+        KevConnectionState.Disconnected => "Disconnected",
+        _ => "Unchecked",
     };
 
     private string StateSlug() => _state switch
@@ -112,13 +112,13 @@
 
     private static string DescribeErrorKind(KevErrorKind? kind) => kind switch
     {
-        KevErrorKind.NoConnection => "Brak połączenia z serwerem Kev.",
-        KevErrorKind.Timeout => "Przekroczono czas oczekiwania.",
-        KevErrorKind.Canceled => "Sprawdzenie zostało przerwane.",
-        KevErrorKind.HttpError => "Serwer Kev zwrócił błąd HTTP.",
-        KevErrorKind.MalformedResponse => "Odpowiedź serwera ma nieoczekiwany format.",
-        KevErrorKind.InvalidRequest => "Nieprawidłowa konfiguracja połączenia.",
-        _ => "Sprawdzenie połączenia nie powiodło się.",
+        KevErrorKind.NoConnection => "Could not connect to Kev.",
+        KevErrorKind.Timeout => "The request timed out.",
+        KevErrorKind.Canceled => "Connection check canceled.",
+        KevErrorKind.HttpError => "Kev returned an HTTP error.",
+        KevErrorKind.MalformedResponse => "Kev returned an unexpected response.",
+        KevErrorKind.InvalidRequest => "Invalid connection settings.",
+        _ => "Connection check failed.",
     };
 
     public void Dispose()

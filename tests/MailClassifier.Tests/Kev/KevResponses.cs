@@ -89,7 +89,7 @@ internal static class KevResponses
         {
           "model": "kev-latest",
           "answers": {
-            "mail_type": { "type": "choice", "choice": "faktura", "probabilities": { "faktura": 1.0 } },
+            "mail_type": { "type": "choice", "choice": "unlisted", "probabilities": { "unlisted": 1.0 } },
             "urgency": { "type": "choice", "choice": "normal", "probabilities": { "normal": 1.0 } }
           }
         }

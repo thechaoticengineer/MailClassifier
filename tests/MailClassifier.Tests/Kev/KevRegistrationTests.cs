@@ -15,8 +15,8 @@ public class KevRegistrationTests
     /// <summary>A key that would be easy to spot if it ever leaked into a payload or a message.</summary>
     private const string SentinelKey = "sentinel-kev-key-7f3ac1d9";
 
-    private const string Subject = "Awaria systemu magazynowego";
-    private const string Body = "Od rana nie działa system magazynowy, nie możemy wydawać towaru.";
+    private const string Subject = "Warehouse system outage";
+    private const string Body = "The warehouse system has been down all morning. We cannot release shipments.";
 
     [Fact]
     public void RegistrationBindsTheKevSectionAndConfiguresTheTypedClient()

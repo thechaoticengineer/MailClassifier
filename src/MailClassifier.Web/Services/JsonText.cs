@@ -15,13 +15,13 @@ public static class JsonText
     public const int MaxFormattedLength = 64 * 1024;
 
     /// <summary>Marker appended when the formatted text had to be cut off.</summary>
-    public const string TruncationMarker = "\n… (skrócono)";
+    public const string TruncationMarker = "\n… (truncated)";
 
     private static readonly JsonSerializerOptions PrettyOptions = new()
     {
         WriteIndented = true,
 
-        // The relaxed encoder keeps Polish letters and characters such as '<' readable instead of
+        // The relaxed encoder keeps non-ASCII letters and characters such as '<' readable instead of
         // escaping them. This is safe because the text is rendered as text, never as HTML.
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };

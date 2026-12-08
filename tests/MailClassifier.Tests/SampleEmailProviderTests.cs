@@ -41,7 +41,7 @@ public class SampleEmailProviderTests
     }
 
     [Fact]
-    public void EverySampleHasPolishLabelSubjectAndMultiSentenceBody()
+    public void EverySampleHasANameSubjectAndMultiSentenceBody()
     {
         Assert.All(Provider.GetSamples(), sample =>
         {

@@ -15,11 +15,11 @@ public class JsonTextTests
     }
 
     [Fact]
-    public void PolishCharactersStayReadable()
+    public void UnicodeCharactersStayReadable()
     {
-        var formatted = JsonText.Format("""{"instructions":"Oceń pilność wiadomości."}""");
+        var formatted = JsonText.Format("""{"instructions":"Assess urgency for café orders."}""");
 
-        Assert.Contains("Oceń pilność wiadomości.", formatted, StringComparison.Ordinal);
+        Assert.Contains("Assess urgency for café orders.", formatted, StringComparison.Ordinal);
     }
 
     [Theory]

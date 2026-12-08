@@ -9,21 +9,21 @@
 @inject ISampleEmailProvider SampleEmailProvider
 @inject KevCallLog CallLog
 
-<PageTitle>Klasyfikator wiadomości</PageTitle>
+<PageTitle>Mail Classifier</PageTitle>
 
-<h1 class="screen-heading">Klasyfikacja wiadomości</h1>
+<h1 class="screen-heading">Email classification</h1>
 
 <div class="classifier-grid">
     <section class="panel" aria-labelledby="email-heading">
-        <h2 id="email-heading">Wiadomość</h2>
+        <h2 id="email-heading">Email</h2>
 
         <div class="field">
-            <label for="sample-picker">Przykładowa wiadomość</label>
+            <label for="sample-picker">Sample email</label>
             <select id="sample-picker"
                     value="@_selectedSampleId"
                     @onchange="OnSampleSelected"
                     disabled="@_isBusy">
-                <option value="">— wybierz przykład —</option>
+                <option value="">Select a sample</option>
                 @foreach (var sample in _samples)
                 {
                     <option value="@sample.Id">@sample.Label</option>
@@ -32,21 +32,21 @@
         </div>
 
         <div class="field">
-            <label for="subject">Temat</label>
+            <label for="subject">Subject</label>
             <input id="subject"
                    type="text"
                    autocomplete="off"
-                   placeholder="Temat wiadomości"
+                   placeholder="Email subject"
                    @bind="_subject"
                    @bind:event="oninput"
                    @bind:after="OnEmailEdited" />
         </div>
 
         <div class="field">
-            <label for="body">Treść wiadomości</label>
+            <label for="body">Email body</label>
             <textarea id="body"
                       rows="16"
-                      placeholder="Wklej tutaj treść wiadomości"
+                      placeholder="Paste the email body"
                       @bind="_body"
                       @bind:event="oninput"
                       @bind:after="OnEmailEdited"></textarea>
@@ -57,33 +57,33 @@
                     class="button-primary"
                     disabled="@_isBusy"
                     @onclick="ClassifyAsync">
-                Klasyfikuj
+                Classify
             </button>
             <button type="button"
                     class="button-secondary"
                     disabled="@_isBusy"
                     @onclick="ClearForm">
-                Wyczyść
+                Clear
             </button>
         </div>
     </section>
 
     <section class="panel" aria-labelledby="result-heading">
-        <h2 id="result-heading">Wynik</h2>
+        <h2 id="result-heading">Result</h2>
 
         <div class="result-region" aria-live="polite">
             @if (_isBusy)
             {
-                <p class="status-message">Trwa klasyfikacja wiadomości. Model odpowiada zwykle w kilka sekund.</p>
-                <button type="button" class="button-secondary" @onclick="CancelClassification">Anuluj</button>
+                <p class="status-message">Classifying the email…</p>
+                <button type="button" class="button-secondary" @onclick="CancelClassification">Cancel</button>
             }
             else if (_outcome is { IsSuccess: true, Result: { } result })
             {
                 <div class="result-summary">
-                    <p class="result-label">Kategoria</p>
+                    <p class="result-label">Category</p>
                     <p class="result-category">@CategoryDisplayName(_outcome.Rules, result.CategoryId)</p>
 
-                    <p class="result-label">Poziom pilności</p>
+                    <p class="result-label">Urgency</p>
                     <p>
                         <span class="urgency-badge urgency-@result.UrgencyId">
                             @UrgencyDisplayName(_outcome.Rules, result.UrgencyId)
@@ -91,27 +91,27 @@
                     </p>
 
                     <dl class="result-meta">
-                        <dt>Czas odpowiedzi modelu (raportowany przez serwer)</dt>
-                        <dd>@(result.LatencyMs is { } latency ? FormatMilliseconds(latency) : "brak danych")</dd>
+                        <dt>Model response time</dt>
+                        <dd>@(result.LatencyMs is { } latency ? FormatMilliseconds(latency) : "Unavailable")</dd>
 
-                        <dt>Łączny czas zapytania (mierzony przez aplikację)</dt>
+                        <dt>Total request time</dt>
                         <dd>@FormatMilliseconds(_outcome.TotalElapsedMs)</dd>
 
                         @if (result.CategoryConfidence is { } categoryConfidence)
                         {
-                            <dt>Pewność własna modelu – kategoria</dt>
+                            <dt>Category confidence</dt>
                             <dd>@FormatPercent(categoryConfidence)</dd>
                         }
 
                         @if (result.UrgencyConfidence is { } urgencyConfidence)
                         {
-                            <dt>Pewność własna modelu – pilność</dt>
+                            <dt>Urgency confidence</dt>
                             <dd>@FormatPercent(urgencyConfidence)</dd>
                         }
                     </dl>
 
                     <p class="hint">
-                        Podane wartości pewności to samoocena modelu, a nie zmierzona skuteczność klasyfikacji.
+                        Confidence is the score Kev reports for its own answer.
                     </p>
                 </div>
 
@@ -121,7 +121,7 @@
 
                     @if (section.Bars.Count == 0)
                     {
-                        <p class="hint">Serwer nie zwrócił rozkładu prawdopodobieństwa dla tego pytania.</p>
+                        <p class="hint">The server did not return probabilities for this question.</p>
                     }
                     else
                     {
@@ -154,7 +154,7 @@
                 <div class="result-error" role="alert">
                     <p class="result-error-kind">@DescribeErrorKind(error.Kind)</p>
                     <p>@error.UserMessage</p>
-                    <p class="hint">Wprowadzona wiadomość została zachowana. Popraw dane lub spróbuj ponownie.</p>
+                    <p class="hint">Your email is still in the form. Edit it or try again.</p>
                 </div>
             }
             else if (_invalidationNotice is { Length: > 0 })
@@ -164,8 +164,7 @@
             else
             {
                 <p class="hint">
-                    Wklej temat i treść wiadomości, a następnie kliknij „Klasyfikuj”.
-                    Wynik klasyfikacji pojawi się w tym miejscu.
+                    Paste an email or choose a sample, then select Classify.
                 </p>
             }
         </div>
@@ -232,7 +231,7 @@
                 new KevError(
                     KevErrorKind.Canceled,
                     "The classification was cancelled by the user.",
-                    "Klasyfikacja została anulowana."),
+                    "Classification was canceled."),
                 new KevDiagnostics(),
                 rules,
                 totalElapsedMs: 0);
@@ -264,10 +263,10 @@
 
         CallLog.Record(new KevCallRecord
         {
-            OperationLabel = "Klasyfikacja wiadomości (POST /v1/systemone)",
+            OperationLabel = "Email classification (POST /v1/systemone)",
             IsSuccess = outcome.IsSuccess,
             StatusText = outcome.IsSuccess
-                ? "Model zwrócił odpowiedź."
+                ? "The model returned an answer."
                 : DescribeErrorKind(outcome.Error?.Kind ?? KevErrorKind.MalformedResponse),
             Diagnostics = outcome.Diagnostics,
             Usage = outcome.Result?.Usage,
@@ -298,14 +297,14 @@
             _body = sample.Body;
         }
 
-        InvalidateResult("Wiadomość została zmieniona. Kliknij „Klasyfikuj”, aby uzyskać nowy wynik.");
+        InvalidateResult("The email changed. Select Classify to get a new result.");
     }
 
     private void OnEmailEdited()
     {
         // A sample no longer describes an edited message.
         _selectedSampleId = string.Empty;
-        InvalidateResult("Wiadomość została zmieniona. Kliknij „Klasyfikuj”, aby uzyskać nowy wynik.");
+        InvalidateResult("The email changed. Select Classify to get a new result.");
     }
 
     private void OnRulesChanged()
@@ -313,7 +312,7 @@
         _ = InvokeAsync(async () =>
         {
             _rules = await RulesService.GetSnapshotAsync();
-            InvalidateResult("Reguły klasyfikacji zostały zmienione. Sklasyfikuj wiadomość ponownie.");
+            InvalidateResult("The rules changed. Classify the email again.");
             StateHasChanged();
         });
     }
@@ -346,11 +345,11 @@
     private List<BarSection> BuildSections(ClassificationResult result, ClassificationRules rules) =>
     [
         new BarSection(
-            "Rozkład prawdopodobieństwa – kategorie",
+            "Category probabilities",
             "category",
             BuildBars(result.CategoryProbabilities, result.CategoryId, optionId => CategoryDisplayName(rules, optionId))),
         new BarSection(
-            "Rozkład prawdopodobieństwa – pilność",
+            "Urgency probabilities",
             "urgency",
             BuildBars(result.UrgencyProbabilities, result.UrgencyId, optionId => UrgencyDisplayName(rules, optionId))),
     ];
@@ -379,9 +378,9 @@
             ? name
             : urgencyId;
 
-    /// <summary>Percentage with one decimal and a Polish decimal comma, without culture data.</summary>
+    /// <summary>Percentage with one decimal place.</summary>
     private static string FormatPercent(double probability) =>
-        (probability * 100).ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + " %";
+        (probability * 100).ToString("0.0", CultureInfo.InvariantCulture) + "%";
 
     /// <summary>Inline bar width; always invariant so the CSS value stays valid.</summary>
     private static string BarWidth(double probability) =>
@@ -392,13 +391,13 @@
 
     private static string DescribeErrorKind(KevErrorKind kind) => kind switch
     {
-        KevErrorKind.NoConnection => "Brak połączenia z serwerem Kev",
-        KevErrorKind.Timeout => "Przekroczono czas oczekiwania",
-        KevErrorKind.Canceled => "Klasyfikacja anulowana",
-        KevErrorKind.HttpError => "Serwer Kev zwrócił błąd",
-        KevErrorKind.MalformedResponse => "Nieprawidłowa odpowiedź serwera",
-        KevErrorKind.InvalidRequest => "Nieprawidłowe dane wejściowe",
-        _ => "Błąd klasyfikacji",
+        KevErrorKind.NoConnection => "Could not connect to Kev",
+        KevErrorKind.Timeout => "The request timed out",
+        KevErrorKind.Canceled => "Classification canceled",
+        KevErrorKind.HttpError => "Kev returned an error",
+        KevErrorKind.MalformedResponse => "Invalid server response",
+        KevErrorKind.InvalidRequest => "Invalid input",
+        _ => "Classification failed",
     };
 
     public void Dispose()

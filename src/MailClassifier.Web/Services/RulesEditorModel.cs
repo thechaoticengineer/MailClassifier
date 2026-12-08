@@ -32,16 +32,16 @@ public sealed class RulesEditorModel
     /// <summary>True while a save is in flight; the editor blocks a second save meanwhile.</summary>
     public bool IsSaving { get; private set; }
 
-    /// <summary>Polish validation messages of the last save attempt; empty when the buffer is valid.</summary>
+    /// <summary>Validation messages of the last save attempt; empty when the buffer is valid.</summary>
     public IReadOnlyList<string> ValidationErrors { get; private set; } = [];
 
-    /// <summary>Polish confirmation of the last successful action, or null.</summary>
+    /// <summary>Confirmation of the last successful action, or null.</summary>
     public string? StatusMessage { get; private set; }
 
-    /// <summary>Polish failure message of the last save attempt, or null.</summary>
+    /// <summary>Failure message of the last save attempt, or null.</summary>
     public string? ErrorMessage { get; private set; }
 
-    /// <summary>English technical detail of the last failure, shown under the Polish message.</summary>
+    /// <summary>Technical detail shown below the last error message.</summary>
     public string? ErrorDetail { get; private set; }
 
     /// <summary>
@@ -64,7 +64,7 @@ public sealed class RulesEditorModel
         Draft = DefaultRules.Create();
         IsLoaded = true;
         ClearMessages();
-        StatusMessage = "Przywrócono domyślne teksty w edytorze. Zostaną zapisane dopiero po kliknięciu „Zapisz”.";
+        StatusMessage = "Default rules restored in the editor. Select Save to apply them.";
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public sealed class RulesEditorModel
         ValidationErrors = Draft.Validate();
         if (ValidationErrors.Count > 0)
         {
-            ErrorMessage = "Nie zapisano zmian. Popraw pola wymienione poniżej i spróbuj ponownie.";
+            ErrorMessage = "Could not save your changes. Correct the fields below and try again.";
             return false;
         }
 
@@ -92,18 +92,18 @@ public sealed class RulesEditorModel
         try
         {
             await _rulesService.UpdateAsync(Draft, cancellationToken).ConfigureAwait(false);
-            StatusMessage = "Zapisano reguły klasyfikacji. Poprzedni wynik został unieważniony.";
+            StatusMessage = "Rules saved. Classify the email again to use the updated rules.";
             return true;
         }
         catch (OperationCanceledException)
         {
-            ErrorMessage = "Zapis został przerwany. Wprowadzone zmiany pozostały w edytorze.";
+            ErrorMessage = "Save canceled. Your changes are still in the editor.";
             return false;
         }
         catch (Exception exception)
         {
             // The edit buffer is kept untouched, so the user can retry without retyping anything.
-            ErrorMessage = "Nie udało się zapisać reguł do pliku. Wprowadzone zmiany pozostały w edytorze; sprawdź uprawnienia do katalogu danych i spróbuj ponownie.";
+            ErrorMessage = "Could not save the rules file. Your changes are still in the editor. Check the data directory permissions and try again.";
             ErrorDetail = exception.Message;
             return false;
         }

@@ -23,12 +23,12 @@ public enum KevErrorKind
 }
 
 /// <summary>
-/// A failed Kev call: the kind, an English technical detail for the diagnostics panel and a Polish
+/// A failed Kev call: the kind, a technical detail for the diagnostics panel and a
 /// message for the user. Neither text ever contains the API key.
 /// </summary>
 /// <param name="Kind">The failure mode.</param>
 /// <param name="TechnicalDetail">English detail for diagnostics and logs.</param>
-/// <param name="UserMessage">Polish message shown in the user interface.</param>
+/// <param name="UserMessage">Message shown in the user interface.</param>
 public sealed record KevError(KevErrorKind Kind, string TechnicalDetail, string UserMessage);
 
 /// <summary>

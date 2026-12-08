@@ -15,12 +15,12 @@ public class ClassificationServiceTests
         var kev = new RecordingKevClient();
         var service = new ClassificationService(kev);
 
-        var outcome = await service.ClassifyAsync("Temat", body, DefaultRules.Create(), CancellationToken.None);
+        var outcome = await service.ClassifyAsync("Subject", body, DefaultRules.Create(), CancellationToken.None);
 
         Assert.False(outcome.IsSuccess);
         Assert.Null(outcome.Result);
         Assert.Equal(KevErrorKind.InvalidRequest, outcome.Error!.Kind);
-        Assert.Contains("Treść wiadomości nie może być pusta", outcome.UserMessage);
+        Assert.Contains("The email body is required", outcome.UserMessage);
         Assert.Equal(0, kev.ClassifyCallCount);
     }
 
@@ -34,11 +34,11 @@ public class ClassificationServiceTests
         rules.Categories.First(category => category.Id == "refund").Description = "   ";
         rules.UrgencyInstructions = string.Empty;
 
-        var outcome = await service.ClassifyAsync("Temat", "Treść wiadomości.", rules, CancellationToken.None);
+        var outcome = await service.ClassifyAsync("Subject", "The email body.", rules, CancellationToken.None);
 
         Assert.False(outcome.IsSuccess);
         Assert.Equal(KevErrorKind.InvalidRequest, outcome.Error!.Kind);
-        Assert.Contains("Reguły klasyfikacji są nieprawidłowe", outcome.UserMessage);
+        Assert.Contains("The classification rules are invalid", outcome.UserMessage);
         Assert.Equal(0, kev.ClassifyCallCount);
     }
 
@@ -52,11 +52,11 @@ public class ClassificationServiceTests
         var service = new ClassificationService(kev);
         var rules = DefaultRules.Create();
 
-        await service.ClassifyAsync("  Temat  ", "  Treść wiadomości.  ", rules, CancellationToken.None);
+        await service.ClassifyAsync("  Subject  ", "  The email body.  ", rules, CancellationToken.None);
 
         Assert.Equal(1, kev.ClassifyCallCount);
-        Assert.Equal("Temat", kev.LastSubject);
-        Assert.Equal("Treść wiadomości.", kev.LastBody);
+        Assert.Equal("Subject", kev.LastSubject);
+        Assert.Equal("The email body.", kev.LastBody);
         Assert.Same(rules, kev.LastRules);
     }
 
@@ -70,7 +70,7 @@ public class ClassificationServiceTests
         };
         var service = new ClassificationService(kev);
 
-        await service.ClassifyAsync("Temat", "Treść.", DefaultRules.Create(), cancellation.Token);
+        await service.ClassifyAsync("Subject", "Message.", DefaultRules.Create(), cancellation.Token);
 
         Assert.Equal(cancellation.Token, kev.LastCancellationToken);
     }
@@ -87,7 +87,7 @@ public class ClassificationServiceTests
         var service = new ClassificationService(kev);
         var rules = DefaultRules.Create();
 
-        var outcome = await service.ClassifyAsync("Temat", "Treść wiadomości.", rules, CancellationToken.None);
+        var outcome = await service.ClassifyAsync("Subject", "The email body.", rules, CancellationToken.None);
 
         Assert.True(outcome.IsSuccess);
         Assert.Same(result, outcome.Result);
@@ -110,19 +110,19 @@ public class ClassificationServiceTests
         var error = new KevError(
             KevErrorKind.HttpError,
             "The server answered with status 503.",
-            "Serwer Kev zwrócił błąd 503.");
+            "Kev returned HTTP 503.");
         var kev = new RecordingKevClient
         {
             Response = KevResult<ClassificationResult>.Failure(error, diagnostics),
         };
         var service = new ClassificationService(kev);
 
-        var outcome = await service.ClassifyAsync("Temat", "Treść.", DefaultRules.Create(), CancellationToken.None);
+        var outcome = await service.ClassifyAsync("Subject", "Message.", DefaultRules.Create(), CancellationToken.None);
 
         Assert.False(outcome.IsSuccess);
         Assert.Null(outcome.Result);
         Assert.Same(error, outcome.Error);
-        Assert.Equal("Serwer Kev zwrócił błąd 503.", outcome.UserMessage);
+        Assert.Equal("Kev returned HTTP 503.", outcome.UserMessage);
         Assert.Same(diagnostics, outcome.Diagnostics);
         Assert.Equal("""{"model":"kev-latest"}""", outcome.Diagnostics.RequestJson);
         Assert.Equal("Service Unavailable", outcome.Diagnostics.ResponseBody);
@@ -134,17 +134,17 @@ public class ClassificationServiceTests
         var kev = new RecordingKevClient
         {
             Response = KevResult<ClassificationResult>.Failure(
-                new KevError(KevErrorKind.Canceled, "Cancelled by the caller.", "Klasyfikacja została anulowana."),
+                new KevError(KevErrorKind.Canceled, "Cancelled by the caller.", "Classification was canceled."),
                 new KevDiagnostics()),
         };
         var service = new ClassificationService(kev);
 
-        var outcome = await service.ClassifyAsync("Temat", "Treść.", DefaultRules.Create(), CancellationToken.None);
+        var outcome = await service.ClassifyAsync("Subject", "Message.", DefaultRules.Create(), CancellationToken.None);
 
         Assert.False(outcome.IsSuccess);
         Assert.Null(outcome.Result);
         Assert.Equal(KevErrorKind.Canceled, outcome.Error!.Kind);
-        Assert.Equal("Klasyfikacja została anulowana.", outcome.UserMessage);
+        Assert.Equal("Classification was canceled.", outcome.UserMessage);
     }
 
     private static ClassificationResult SampleResult() => new()

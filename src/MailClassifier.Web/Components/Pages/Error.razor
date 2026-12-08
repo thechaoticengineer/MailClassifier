@@ -1,22 +1,21 @@
 @page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Błąd</PageTitle>
+<PageTitle>Error</PageTitle>
 
-<h1>Wystąpił błąd</h1>
-<p>Podczas przetwarzania żądania wystąpił nieoczekiwany błąd.</p>
+<h1>Something went wrong</h1>
+<p>An unexpected error occurred while processing the request.</p>
 
 @if (ShowRequestId)
 {
     <p>
-        <strong>Identyfikator żądania:</strong> <code>@RequestId</code>
+        <strong>Request ID</strong> <code>@RequestId</code>
     </p>
 }
 
 <p>
-    Szczegóły błędu są widoczne tylko w środowisku deweloperskim. Aby je włączyć lokalnie, ustaw
-    zmienną środowiskową <strong>ASPNETCORE_ENVIRONMENT</strong> na <strong>Development</strong>
-    i uruchom aplikację ponownie.
+    To see error details locally, set <strong>ASPNETCORE_ENVIRONMENT</strong> to
+    <strong>Development</strong> and restart the app.
 </p>
 
 @code{

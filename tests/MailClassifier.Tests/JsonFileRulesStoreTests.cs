@@ -22,41 +22,41 @@ public class JsonFileRulesStoreTests
         var store = CreateStore(directory.FileIn("rules.json"));
 
         var edited = DefaultRules.Create();
-        edited.MailTypeInstructions = "Własna instrukcja rozpoznawania typu wiadomości.";
-        edited.UrgencyInstructions = "Własna instrukcja oceny pilności, po polsku, z ogonkami: ąćęłńóśźż.";
-        edited.Categories.Single(category => category.Id == "invoice").DisplayName = "Faktury sprzedaży";
-        edited.Categories.Single(category => category.Id == "invoice").Description = "Wyłącznie faktury wystawiane przez nas.";
-        edited.UrgencyLevels.Single(level => level.Id == "critical").Description = "Awaria zatrzymująca produkcję.";
+        edited.MailTypeInstructions = "Custom category instructions.";
+        edited.UrgencyInstructions = "Custom urgency instructions for café orders.";
+        edited.Categories.Single(category => category.Id == "invoice").DisplayName = "Sales invoices";
+        edited.Categories.Single(category => category.Id == "invoice").Description = "Invoices we issued.";
+        edited.UrgencyLevels.Single(level => level.Id == "critical").Description = "An outage that stops production.";
 
         await store.SaveAsync(edited, CancellationToken.None);
         var loaded = await store.LoadAsync(CancellationToken.None);
 
         Assert.Equal(edited.MailTypeInstructions, loaded.MailTypeInstructions);
         Assert.Equal(edited.UrgencyInstructions, loaded.UrgencyInstructions);
-        Assert.Equal("Faktury sprzedaży", loaded.Categories.Single(category => category.Id == "invoice").DisplayName);
+        Assert.Equal("Sales invoices", loaded.Categories.Single(category => category.Id == "invoice").DisplayName);
         Assert.Equal(
-            "Wyłącznie faktury wystawiane przez nas.",
+            "Invoices we issued.",
             loaded.Categories.Single(category => category.Id == "invoice").Description);
         Assert.Equal(
-            "Awaria zatrzymująca produkcję.",
+            "An outage that stops production.",
             loaded.UrgencyLevels.Single(level => level.Id == "critical").Description);
         Assert.Equal(DefaultRules.CategoryIds, loaded.Categories.Select(category => category.Id));
     }
 
     [Fact]
-    public async Task SavedFileKeepsPolishCharactersReadable()
+    public async Task SavedFileKeepsUnicodeCharactersReadable()
     {
         using var directory = new TempDirectory();
         var path = directory.FileIn("rules.json");
         var store = CreateStore(path);
 
         var edited = DefaultRules.Create();
-        edited.Categories.Single(category => category.Id == "payment").Description = "Zaległości i potwierdzenia przelewów.";
+        edited.Categories.Single(category => category.Id == "payment").Description = "Overdue balances and receipts for café orders.";
 
         await store.SaveAsync(edited, CancellationToken.None);
 
         var json = await File.ReadAllTextAsync(path, CancellationToken.None);
-        Assert.Contains("Zaległości i potwierdzenia przelewów.", json, StringComparison.Ordinal);
+        Assert.Contains("Overdue balances and receipts for café orders.", json, StringComparison.Ordinal);
         Assert.Contains("\"mailTypeInstructions\"", json, StringComparison.Ordinal);
     }
 
@@ -109,7 +109,7 @@ public class JsonFileRulesStoreTests
     }
 
     [Theory]
-    [InlineData("to nie jest json")]
+    [InlineData("this is not JSON")]
     [InlineData("{ \"categories\": [ ")]
     [InlineData("[]")]
     [InlineData("")]
@@ -142,18 +142,18 @@ public class JsonFileRulesStoreTests
         // "spam" is unknown, "meeting" is missing and the order is deliberately wrong.
         var persisted = new
         {
-            mailTypeInstructions = "Instrukcja z pliku.",
-            urgencyInstructions = "Instrukcja pilności z pliku.",
+            mailTypeInstructions = "Instructions from the file.",
+            urgencyInstructions = "Urgency instructions from the file.",
             categories = new[]
             {
-                new { id = "spam", displayName = "Spam", description = "Niechciana poczta." },
-                new { id = "other", displayName = "Pozostałe", description = "Reszta spraw." },
-                new { id = "invoice", displayName = "Faktury zakupu", description = "Opis z pliku." },
+                new { id = "spam", displayName = "Spam", description = "Unwanted mail." },
+                new { id = "other", displayName = "Miscellaneous", description = "Other requests." },
+                new { id = "invoice", displayName = "Purchase invoices", description = "Description from the file." },
             },
             urgencyLevels = new[]
             {
-                new { id = "blocker", displayName = "Blokada", description = "Nieznany poziom." },
-                new { id = "low", displayName = "Niski", description = "Opis z pliku." },
+                new { id = "blocker", displayName = "Blocker", description = "Unknown level." },
+                new { id = "low", displayName = "Niski", description = "Description from the file." },
             },
         };
 
@@ -171,12 +171,12 @@ public class JsonFileRulesStoreTests
         Assert.DoesNotContain(loaded.UrgencyLevels, level => level.Id == "blocker");
 
         // Editable texts of known ids survive, the re-added ones come from the defaults.
-        Assert.Equal("Faktury zakupu", loaded.Categories.Single(category => category.Id == "invoice").DisplayName);
-        Assert.Equal("Pozostałe", loaded.Categories.Single(category => category.Id == "other").DisplayName);
-        Assert.Equal("Spotkania", loaded.Categories.Single(category => category.Id == "meeting").DisplayName);
+        Assert.Equal("Purchase invoices", loaded.Categories.Single(category => category.Id == "invoice").DisplayName);
+        Assert.Equal("Miscellaneous", loaded.Categories.Single(category => category.Id == "other").DisplayName);
+        Assert.Equal("Meetings", loaded.Categories.Single(category => category.Id == "meeting").DisplayName);
         Assert.Equal("Niski", loaded.UrgencyLevels.Single(level => level.Id == "low").DisplayName);
-        Assert.Equal("Krytyczna", loaded.UrgencyLevels.Single(level => level.Id == "critical").DisplayName);
-        Assert.Equal("Instrukcja z pliku.", loaded.MailTypeInstructions);
+        Assert.Equal("Critical", loaded.UrgencyLevels.Single(level => level.Id == "critical").DisplayName);
+        Assert.Equal("Instructions from the file.", loaded.MailTypeInstructions);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public class JsonFileRulesStoreTests
         var store = CreateStore(path);
 
         var rules = DefaultRules.Create();
-        rules.Categories.Add(new MailCategory("spam", "Spam", "Niechciana poczta."));
+        rules.Categories.Add(new MailCategory("spam", "Spam", "Unwanted mail."));
 
         await store.SaveAsync(rules, CancellationToken.None);
 

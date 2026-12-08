@@ -4,7 +4,7 @@ namespace MailClassifier.Web.Services;
 
 /// <summary>
 /// The view model of one classification attempt. It carries either the model's answer or a typed
-/// error, always with the Polish message for the user, the diagnostics payloads of the attempt and
+/// error, always with the message for the user, the diagnostics payloads of the attempt and
 /// the exact rules snapshot that was used, so technical identifiers can be resolved to the display
 /// names that were in force for that answer.
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class ClassificationOutcome
     /// <summary>The typed error, or null when the attempt succeeded.</summary>
     public KevError? Error { get; }
 
-    /// <summary>Polish message shown to the user for this outcome.</summary>
+    /// <summary>message shown to the user for this outcome.</summary>
     public string UserMessage { get; }
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class ClassificationOutcome
         KevDiagnostics diagnostics,
         ClassificationRules rules,
         double totalElapsedMs) =>
-        new(result, null, "Klasyfikacja zakończona.", diagnostics, rules, totalElapsedMs);
+        new(result, null, "Classification complete.", diagnostics, rules, totalElapsedMs);
 
     public static ClassificationOutcome Failure(
         KevError error,

@@ -8,10 +8,10 @@ namespace MailClassifier.Web.Models;
 /// </summary>
 public sealed class ClassificationRules
 {
-    /// <summary>Complete standalone Polish instructions for the mail type question.</summary>
+    /// <summary>Complete standalone instructions for the mail type question.</summary>
     public string MailTypeInstructions { get; set; } = string.Empty;
 
-    /// <summary>Complete standalone Polish instructions for the urgency question.</summary>
+    /// <summary>Complete standalone instructions for the urgency question.</summary>
     public string UrgencyInstructions { get; set; } = string.Empty;
 
     public List<MailCategory> Categories { get; set; } = [];
@@ -28,7 +28,7 @@ public sealed class ClassificationRules
     };
 
     /// <summary>
-    /// Validates the rules and returns the Polish error messages to show to the user.
+    /// Validates the rules and returns the error messages to show to the user.
     /// An empty list means the rules can be saved and used for classification.
     /// </summary>
     public IReadOnlyList<string> Validate()
@@ -37,36 +37,36 @@ public sealed class ClassificationRules
 
         if (string.IsNullOrWhiteSpace(MailTypeInstructions))
         {
-            errors.Add("Instrukcja rozpoznawania typu wiadomości nie może być pusta.");
+            errors.Add("Category instructions are required.");
         }
 
         if (string.IsNullOrWhiteSpace(UrgencyInstructions))
         {
-            errors.Add("Instrukcja oceny pilności nie może być pusta.");
+            errors.Add("Urgency instructions are required.");
         }
 
         ValidateIds(
             errors,
             Categories.Select(category => category.Id).ToList(),
             DefaultRules.CategoryIds,
-            "Lista kategorii");
+            "The category list");
 
         ValidateIds(
             errors,
             UrgencyLevels.Select(level => level.Id).ToList(),
             DefaultRules.UrgencyIds,
-            "Lista poziomów pilności");
+            "The urgency list");
 
         foreach (var category in Categories)
         {
             if (string.IsNullOrWhiteSpace(category.DisplayName))
             {
-                errors.Add($"Kategoria „{category.Id}” musi mieć nazwę.");
+                errors.Add($"The '{category.Id}' category needs a display name.");
             }
 
             if (string.IsNullOrWhiteSpace(category.Description))
             {
-                errors.Add($"Kategoria „{category.Id}” musi mieć opis.");
+                errors.Add($"The '{category.Id}' category needs a description.");
             }
         }
 
@@ -74,12 +74,12 @@ public sealed class ClassificationRules
         {
             if (string.IsNullOrWhiteSpace(level.DisplayName))
             {
-                errors.Add($"Poziom pilności „{level.Id}” musi mieć nazwę.");
+                errors.Add($"The '{level.Id}' urgency level needs a display name.");
             }
 
             if (string.IsNullOrWhiteSpace(level.Description))
             {
-                errors.Add($"Poziom pilności „{level.Id}” musi mieć opis.");
+                errors.Add($"The '{level.Id}' urgency level needs a description.");
             }
         }
 
@@ -94,7 +94,7 @@ public sealed class ClassificationRules
     {
         if (!actualIds.SequenceEqual(expectedIds, StringComparer.Ordinal))
         {
-            errors.Add($"{listName} musi zawierać dokładnie te identyfikatory, w tej kolejności: {string.Join(", ", expectedIds)}.");
+            errors.Add($"{listName} must contain these IDs in order: {string.Join(", ", expectedIds)}.");
         }
     }
 }

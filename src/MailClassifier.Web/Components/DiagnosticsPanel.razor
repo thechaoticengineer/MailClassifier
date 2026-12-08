@@ -8,79 +8,77 @@
    HTML-encoded and can never become markup. The diagnostics data carries no HTTP headers, so the
    optional API key cannot appear here. *@
 <details class="collapsible">
-    <summary>Diagnostyka</summary>
+    <summary>Diagnostics</summary>
 
     <div class="collapsible-body">
         @if (CallLog.Last is not { } record)
         {
             <p class="hint">
-                Nie wykonano jeszcze żadnego zapytania do serwera Kev. Po klasyfikacji wiadomości lub sprawdzeniu
-                połączenia pojawią się tutaj rzeczywiste dane wysłanego zapytania i otrzymanej odpowiedzi.
+                Classify an email or check the connection to see the latest request and response.
             </p>
         }
         else
         {
             <dl class="diagnostics-meta">
-                <dt>Operacja</dt>
+                <dt>Operation</dt>
                 <dd>@record.OperationLabel</dd>
 
-                <dt>Wynik</dt>
+                <dt>Result</dt>
                 <dd>@record.StatusText</dd>
 
-                <dt>Punkt końcowy</dt>
+                <dt>Endpoint</dt>
                 <dd>@OrMissing(record.Diagnostics.Endpoint)</dd>
 
-                <dt>Status HTTP</dt>
+                <dt>HTTP status</dt>
                 <dd>@(record.Diagnostics.StatusCode is { } status ? status.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
 
-                <dt>Czas zapytania mierzony przez aplikację</dt>
+                <dt>Total request time</dt>
                 <dd>@(record.Diagnostics.ElapsedMs is { } elapsed ? FormatMilliseconds(elapsed) : Missing)</dd>
 
-                <dt>latency_ms raportowany przez serwer</dt>
+                <dt>Server latency</dt>
                 <dd>@(record.ServerLatencyMs is { } latency ? FormatMilliseconds(latency) : Missing)</dd>
 
-                <dt>Tokeny wejściowe (input_tokens)</dt>
+                <dt>Input tokens</dt>
                 <dd>@(record.Usage is { } inputUsage ? inputUsage.InputTokens.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
 
-                <dt>Tokeny wyjściowe (output_tokens)</dt>
+                <dt>Output tokens</dt>
                 <dd>@(record.Usage is { } outputUsage ? outputUsage.OutputTokens.ToString(CultureInfo.InvariantCulture) : Missing)</dd>
             </dl>
 
-            <h3>Wysłane zapytanie (JSON)</h3>
+            <h3>Request body (JSON)</h3>
             @if (JsonText.Format(record.Diagnostics.RequestJson) is { Length: > 0 } requestJson)
             {
                 <pre class="diagnostics-payload">@requestJson</pre>
             }
             else
             {
-                <p class="hint">To zapytanie nie miało treści (metoda GET).</p>
+                <p class="hint">This GET request had no body.</p>
             }
 
-            <h3>Otrzymana odpowiedź</h3>
+            <h3>Response body</h3>
             @if (JsonText.Format(record.Diagnostics.ResponseBody) is { Length: > 0 } responseBody)
             {
                 <pre class="diagnostics-payload">@responseBody</pre>
 
                 @if (record.Diagnostics.ResponseTruncated)
                 {
-                    <p class="hint">Odpowiedź była dłuższa niż limit podglądu i została skrócona.</p>
+                    <p class="hint">The response exceeded the preview limit and was truncated.</p>
                 }
             }
             else
             {
-                <p class="hint">Serwer nie zwrócił treści odpowiedzi.</p>
+                <p class="hint">The server returned no response body.</p>
             }
 
             <p class="hint">
-                Panel pokazuje wyłącznie treść zapytania i odpowiedzi. Nagłówki HTTP, w tym nagłówek autoryzacji
-                z kluczem API, nie są tutaj zbierane ani wyświetlane.
+                Diagnostics capture the request and response bodies only.
             </p>
         }
     </div>
 </details>
 
 @code {
-    private const string Missing = "brak danych";
+    private const string Missing = "Unavailable";
 
     protected override void OnInitialized() => CallLog.Changed += OnCallLogChanged;
 

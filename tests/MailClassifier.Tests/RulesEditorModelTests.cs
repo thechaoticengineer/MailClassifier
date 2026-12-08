@@ -34,9 +34,9 @@ public class RulesEditorModelTests
 
         var published = await service.GetSnapshotAsync(CancellationToken.None);
 
-        editor.Draft.MailTypeInstructions = "Porzucona instrukcja.";
-        editor.Draft.Categories[0].DisplayName = "Porzucona nazwa.";
-        editor.Draft.UrgencyLevels[0].Description = "Porzucony opis.";
+        editor.Draft.MailTypeInstructions = "Abandoned instructions.";
+        editor.Draft.Categories[0].DisplayName = "Abandoned name.";
+        editor.Draft.UrgencyLevels[0].Description = "Abandoned description.";
 
         var afterEditing = await service.GetSnapshotAsync(CancellationToken.None);
 
@@ -57,19 +57,19 @@ public class RulesEditorModelTests
 
         var editor = new RulesEditorModel(service);
         await editor.LoadAsync(CancellationToken.None);
-        editor.Draft.Categories[0].DisplayName = "Faktury sprzedażowe";
+        editor.Draft.Categories[0].DisplayName = "Sales invoices";
 
         Assert.True(await editor.SaveAsync(CancellationToken.None));
 
         var published = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Faktury sprzedażowe", published.Categories[0].DisplayName);
+        Assert.Equal("Sales invoices", published.Categories[0].DisplayName);
         Assert.Equal(1, changeCount);
         Assert.NotNull(editor.StatusMessage);
         Assert.Null(editor.ErrorMessage);
 
         // A fresh service over the same file is what a process restart sees.
         var reloaded = await new RulesService(CreateStore(path)).GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Faktury sprzedażowe", reloaded.Categories[0].DisplayName);
+        Assert.Equal("Sales invoices", reloaded.Categories[0].DisplayName);
     }
 
     [Fact]
@@ -80,13 +80,13 @@ public class RulesEditorModelTests
         var editor = new RulesEditorModel(service);
         await editor.LoadAsync(CancellationToken.None);
 
-        editor.Draft.UrgencyInstructions = "Zapisana instrukcja.";
+        editor.Draft.UrgencyInstructions = "Saved instructions.";
         Assert.True(await editor.SaveAsync(CancellationToken.None));
 
-        editor.Draft.UrgencyInstructions = "Zmiana po zapisie, jeszcze niezapisana.";
+        editor.Draft.UrgencyInstructions = "Unsaved change.";
 
         var published = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Zapisana instrukcja.", published.UrgencyInstructions);
+        Assert.Equal("Saved instructions.", published.UrgencyInstructions);
     }
 
     [Theory]
@@ -152,7 +152,7 @@ public class RulesEditorModelTests
         var editor = new RulesEditorModel(service);
         await editor.LoadAsync(CancellationToken.None);
 
-        editor.Draft.MailTypeInstructions = "Instrukcja własna.";
+        editor.Draft.MailTypeInstructions = "Custom instructions.";
         Assert.True(await editor.SaveAsync(CancellationToken.None));
         Assert.Equal(1, store.SaveCount);
 
@@ -165,7 +165,7 @@ public class RulesEditorModelTests
         // Nothing was written, so the saved rules still hold the user's own text.
         Assert.Equal(1, store.SaveCount);
         var published = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Instrukcja własna.", published.MailTypeInstructions);
+        Assert.Equal("Custom instructions.", published.MailTypeInstructions);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public class RulesEditorModelTests
         var editor = new RulesEditorModel(service);
         await editor.LoadAsync(CancellationToken.None);
 
-        editor.Draft.UrgencyInstructions = "Instrukcja własna.";
+        editor.Draft.UrgencyInstructions = "Custom instructions.";
         Assert.True(await editor.SaveAsync(CancellationToken.None));
 
         editor.RestoreDefaults();
@@ -199,8 +199,8 @@ public class RulesEditorModelTests
         service.RulesChanged += () => changeCount++;
 
         store.FailOnSave = true;
-        editor.Draft.MailTypeInstructions = "Zmiana, której nie da się zapisać.";
-        editor.Draft.Categories[2].DisplayName = "Zamówienia sprzedaży";
+        editor.Draft.MailTypeInstructions = "Change that cannot be saved.";
+        editor.Draft.Categories[2].DisplayName = "Sales orders";
 
         Assert.False(await editor.SaveAsync(CancellationToken.None));
 
@@ -210,8 +210,8 @@ public class RulesEditorModelTests
         Assert.False(editor.IsSaving);
 
         // The edits stay in the editor so the user can retry without retyping anything.
-        Assert.Equal("Zmiana, której nie da się zapisać.", editor.Draft.MailTypeInstructions);
-        Assert.Equal("Zamówienia sprzedaży", editor.Draft.Categories[2].DisplayName);
+        Assert.Equal("Change that cannot be saved.", editor.Draft.MailTypeInstructions);
+        Assert.Equal("Sales orders", editor.Draft.Categories[2].DisplayName);
 
         // The rules used for classification are untouched and nothing was published.
         var after = await service.GetSnapshotAsync(CancellationToken.None);
@@ -228,7 +228,7 @@ public class RulesEditorModelTests
         var editor = new RulesEditorModel(service);
         await editor.LoadAsync(CancellationToken.None);
 
-        editor.Draft.MailTypeInstructions = "Instrukcja po poprawce.";
+        editor.Draft.MailTypeInstructions = "Corrected instructions.";
         Assert.False(await editor.SaveAsync(CancellationToken.None));
 
         store.FailOnSave = false;
@@ -239,7 +239,7 @@ public class RulesEditorModelTests
         Assert.NotNull(editor.StatusMessage);
 
         var published = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Instrukcja po poprawce.", published.MailTypeInstructions);
+        Assert.Equal("Corrected instructions.", published.MailTypeInstructions);
     }
 
     [Fact]

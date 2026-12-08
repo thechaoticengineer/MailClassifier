@@ -20,7 +20,7 @@ public class DiagnosticsSafetyTests
         var handler = StubHttpMessageHandler.Json(KevResponses.Complete);
         var client = KevClientFactory.Create(handler, new KevOptions { ApiKey = SentinelApiKey });
 
-        var result = await client.ClassifyAsync("Temat", "Treść wiadomości.", DefaultRules.Create());
+        var result = await client.ClassifyAsync("Subject", "The email body.", DefaultRules.Create());
 
         Assert.True(result.IsSuccess);
         AssertNoCredential(result.Diagnostics);
@@ -34,7 +34,7 @@ public class DiagnosticsSafetyTests
         var handler = StubHttpMessageHandler.Json(echoed, HttpStatusCode.Unauthorized);
         var client = KevClientFactory.Create(handler, new KevOptions { ApiKey = SentinelApiKey });
 
-        var result = await client.ClassifyAsync("Temat", "Treść wiadomości.", DefaultRules.Create());
+        var result = await client.ClassifyAsync("Subject", "The email body.", DefaultRules.Create());
 
         Assert.False(result.IsSuccess);
         Assert.Equal(KevErrorKind.HttpError, result.Error!.Kind);
@@ -63,7 +63,7 @@ public class DiagnosticsSafetyTests
         var handler = StubHttpMessageHandler.Json("<html><body><script>alert('xss')</script></body></html>", HttpStatusCode.InternalServerError);
         var client = KevClientFactory.Create(handler);
 
-        var result = await client.ClassifyAsync("Temat", "Treść wiadomości.", DefaultRules.Create());
+        var result = await client.ClassifyAsync("Subject", "The email body.", DefaultRules.Create());
 
         Assert.False(result.IsSuccess);
         Assert.Equal(500, result.Diagnostics.StatusCode);

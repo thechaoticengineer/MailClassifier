@@ -33,7 +33,7 @@ public class DefaultRulesTests
     }
 
     [Fact]
-    public void DefaultsContainTheTenCategoriesInOrderWithPolishTexts()
+    public void DefaultsContainTheTenCategoriesInOrderWithEnglishTexts()
     {
         var rules = DefaultRules.Create();
 
@@ -46,7 +46,7 @@ public class DefaultRulesTests
     }
 
     [Fact]
-    public void DefaultsContainTheFourUrgencyLevelsInOrderWithPolishTexts()
+    public void DefaultsContainTheFourUrgencyLevelsInOrderWithEnglishTexts()
     {
         var rules = DefaultRules.Create();
 
@@ -59,31 +59,31 @@ public class DefaultRulesTests
     }
 
     [Fact]
-    public void DefaultCategoryDisplayNamesArePolish()
+    public void DefaultCategoryDisplayNamesAreEnglish()
     {
         var rules = DefaultRules.Create();
 
-        Assert.Equal("Faktury", rules.Categories.Single(category => category.Id == "invoice").DisplayName);
-        Assert.Equal("Płatności", rules.Categories.Single(category => category.Id == "payment").DisplayName);
-        Assert.Equal("Zamówienia", rules.Categories.Single(category => category.Id == "order").DisplayName);
-        Assert.Equal("Dostawy", rules.Categories.Single(category => category.Id == "delivery").DisplayName);
-        Assert.Equal("Reklamacje", rules.Categories.Single(category => category.Id == "complaint").DisplayName);
-        Assert.Equal("Zwrot pieniędzy", rules.Categories.Single(category => category.Id == "refund").DisplayName);
-        Assert.Equal("Dostępy", rules.Categories.Single(category => category.Id == "access").DisplayName);
-        Assert.Equal("Awarie", rules.Categories.Single(category => category.Id == "incident").DisplayName);
-        Assert.Equal("Spotkania", rules.Categories.Single(category => category.Id == "meeting").DisplayName);
-        Assert.Equal("Inne", rules.Categories.Single(category => category.Id == "other").DisplayName);
+        Assert.Equal("Invoices", rules.Categories.Single(category => category.Id == "invoice").DisplayName);
+        Assert.Equal("Payments", rules.Categories.Single(category => category.Id == "payment").DisplayName);
+        Assert.Equal("Orders", rules.Categories.Single(category => category.Id == "order").DisplayName);
+        Assert.Equal("Deliveries", rules.Categories.Single(category => category.Id == "delivery").DisplayName);
+        Assert.Equal("Complaints", rules.Categories.Single(category => category.Id == "complaint").DisplayName);
+        Assert.Equal("Refunds", rules.Categories.Single(category => category.Id == "refund").DisplayName);
+        Assert.Equal("Access", rules.Categories.Single(category => category.Id == "access").DisplayName);
+        Assert.Equal("Incidents", rules.Categories.Single(category => category.Id == "incident").DisplayName);
+        Assert.Equal("Meetings", rules.Categories.Single(category => category.Id == "meeting").DisplayName);
+        Assert.Equal("Other", rules.Categories.Single(category => category.Id == "other").DisplayName);
     }
 
     [Fact]
-    public void DefaultUrgencyDisplayNamesArePolish()
+    public void DefaultUrgencyDisplayNamesAreEnglish()
     {
         var rules = DefaultRules.Create();
 
-        Assert.Equal("Niska", rules.UrgencyLevels.Single(level => level.Id == "low").DisplayName);
-        Assert.Equal("Normalna", rules.UrgencyLevels.Single(level => level.Id == "normal").DisplayName);
-        Assert.Equal("Wysoka", rules.UrgencyLevels.Single(level => level.Id == "high").DisplayName);
-        Assert.Equal("Krytyczna", rules.UrgencyLevels.Single(level => level.Id == "critical").DisplayName);
+        Assert.Equal("Low", rules.UrgencyLevels.Single(level => level.Id == "low").DisplayName);
+        Assert.Equal("Normal", rules.UrgencyLevels.Single(level => level.Id == "normal").DisplayName);
+        Assert.Equal("High", rules.UrgencyLevels.Single(level => level.Id == "high").DisplayName);
+        Assert.Equal("Critical", rules.UrgencyLevels.Single(level => level.Id == "critical").DisplayName);
     }
 
     [Fact]
@@ -96,16 +96,16 @@ public class DefaultRulesTests
 
         // Neither question sees the other answer, so neither instruction may point at it.
         Assert.DoesNotContain("mail_type", rules.UrgencyInstructions, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("urgency", rules.MailTypeInstructions, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("urgency answer", rules.MailTypeInstructions, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public void UrgencyInstructionsExplainConsequencesAndRejectTheWordPilne()
+    public void UrgencyInstructionsExplainConsequencesAndIgnoreTheWordUrgent()
     {
         var rules = DefaultRules.Create();
 
-        Assert.Contains("PILNE", rules.UrgencyInstructions, StringComparison.Ordinal);
-        Assert.Contains("termin", rules.UrgencyInstructions, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("URGENT", rules.UrgencyInstructions, StringComparison.Ordinal);
+        Assert.Contains("when action is due", rules.UrgencyInstructions, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("normal", rules.UrgencyInstructions, StringComparison.Ordinal);
     }
 
@@ -115,11 +115,11 @@ public class DefaultRulesTests
         var first = DefaultRules.Create();
         var second = DefaultRules.Create();
 
-        first.Categories[0].DisplayName = "Zmienione";
-        first.MailTypeInstructions = "Zmieniona instrukcja";
+        first.Categories[0].DisplayName = "Changed";
+        first.MailTypeInstructions = "Changed instructions";
 
-        Assert.Equal("Faktury", second.Categories[0].DisplayName);
-        Assert.NotEqual("Zmieniona instrukcja", second.MailTypeInstructions);
+        Assert.Equal("Invoices", second.Categories[0].DisplayName);
+        Assert.NotEqual("Changed instructions", second.MailTypeInstructions);
     }
 
     [Fact]
@@ -139,9 +139,9 @@ public class DefaultRulesTests
         var errors = rules.Validate();
 
         Assert.NotEmpty(errors);
-        Assert.Contains(errors, error => error.Contains("Instrukcja rozpoznawania typu", StringComparison.Ordinal));
-        Assert.Contains(errors, error => error.Contains("Kategoria „invoice”", StringComparison.Ordinal));
-        Assert.Contains(errors, error => error.Contains("Lista kategorii", StringComparison.Ordinal));
+        Assert.Contains(errors, error => error.Contains("Category instructions", StringComparison.Ordinal));
+        Assert.Contains(errors, error => error.Contains("The 'invoice' category", StringComparison.Ordinal));
+        Assert.Contains(errors, error => error.Contains("The category list", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -150,12 +150,12 @@ public class DefaultRulesTests
         var rules = DefaultRules.Create();
         var clone = rules.Clone();
 
-        clone.Categories[0].DisplayName = "Zmienione";
-        clone.UrgencyLevels[0].Description = "Zmienione";
-        clone.UrgencyInstructions = "Zmieniona instrukcja";
+        clone.Categories[0].DisplayName = "Changed";
+        clone.UrgencyLevels[0].Description = "Changed";
+        clone.UrgencyInstructions = "Changed instructions";
 
-        Assert.Equal("Faktury", rules.Categories[0].DisplayName);
-        Assert.NotEqual("Zmienione", rules.UrgencyLevels[0].Description);
-        Assert.NotEqual("Zmieniona instrukcja", rules.UrgencyInstructions);
+        Assert.Equal("Invoices", rules.Categories[0].DisplayName);
+        Assert.NotEqual("Changed", rules.UrgencyLevels[0].Description);
+        Assert.NotEqual("Changed instructions", rules.UrgencyInstructions);
     }
 }

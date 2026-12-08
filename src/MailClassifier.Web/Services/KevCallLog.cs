@@ -10,13 +10,13 @@ namespace MailClassifier.Web.Services;
 /// </summary>
 public sealed record KevCallRecord
 {
-    /// <summary>Polish label of the operation, for example "Klasyfikacja wiadomości".</summary>
+    /// <summary>Label of the operation, for example "Email classification".</summary>
     public required string OperationLabel { get; init; }
 
     /// <summary>True when the call produced a usable answer.</summary>
     public required bool IsSuccess { get; init; }
 
-    /// <summary>Polish one-line outcome shown next to the payloads.</summary>
+    /// <summary>One-line outcome shown next to the payloads.</summary>
     public required string StatusText { get; init; }
 
     /// <summary>Request and response payloads of the attempt.</summary>

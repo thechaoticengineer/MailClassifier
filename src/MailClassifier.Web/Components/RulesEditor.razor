@@ -2,15 +2,15 @@
 @using MailClassifier.Web.Services
 @inject RulesService RulesService
 
-@* Collapsible editor of the rules. Technical identifiers are shown read-only; only the Polish
+@* Collapsible editor of the rules. Technical identifiers are shown read-only; only the
    display names, descriptions and the two instruction texts can be changed. *@
 <details class="collapsible">
-    <summary>Edytor kategorii i instrukcji</summary>
+    <summary>Classification rules</summary>
 
     <div class="collapsible-body">
         @if (!_model.IsLoaded)
         {
-            <p class="hint">Wczytywanie reguł…</p>
+            <p class="hint">Loading rules…</p>
         }
         else
         {
@@ -37,17 +37,16 @@
 
                         @if (_model.ErrorDetail is { Length: > 0 } detail)
                         {
-                            <p class="hint">Szczegóły techniczne: @detail</p>
+                            <p class="hint">Technical details: @detail</p>
                         }
                     </div>
                 }
             </div>
 
             <div class="field">
-                <label for="mail-type-instructions">Instrukcja dla pytania o typ wiadomości</label>
+                <label for="mail-type-instructions">Category instructions</label>
                 <p id="mail-type-instructions-hint" class="hint">
-                    Model odpowiada na oba pytania niezależnie, w jednym przebiegu, i nie widzi odpowiedzi na drugie
-                    pytanie. Ta instrukcja musi więc być kompletna i samodzielna.
+                    Kev answers each question independently. Include all the instructions needed to choose a category.
                 </p>
                 <textarea id="mail-type-instructions"
                           rows="8"
@@ -57,10 +56,9 @@
             </div>
 
             <div class="field">
-                <label for="urgency-instructions">Instrukcja dla pytania o pilność</label>
+                <label for="urgency-instructions">Urgency instructions</label>
                 <p id="urgency-instructions-hint" class="hint">
-                    To pytanie także jest rozstrzygane niezależnie, w tym samym przebiegu, i nie zna wybranej kategorii.
-                    Opisz w nim pełne kryteria oceny pilności.
+                    Include all the instructions needed to assess urgency. Kev answers this question independently of the category.
                 </p>
                 <textarea id="urgency-instructions"
                           rows="8"
@@ -69,10 +67,9 @@
                           @bind:event="oninput"></textarea>
             </div>
 
-            <h3>Kategorie</h3>
+            <h3>Categories</h3>
             <p class="hint">
-                Identyfikatory techniczne są stałe i nie można ich zmienić. Opis kategorii jest wysyłany do modelu jako
-                kryterium wyboru.
+                Kev uses the descriptions to choose a category.
             </p>
 
             <div class="rules-rows">
@@ -80,12 +77,12 @@
                 {
                     <div class="rules-row" @key="category.Id">
                         <div class="rules-id">
-                            <span class="rules-id-label">Identyfikator (niezmienny)</span>
+                            <span class="rules-id-label">Fixed ID</span>
                             <span class="rules-id-value">@category.Id</span>
                         </div>
 
                         <div class="field">
-                            <label for="category-name-@category.Id">Nazwa wyświetlana</label>
+                            <label for="category-name-@category.Id">Display name</label>
                             <input id="category-name-@category.Id"
                                    type="text"
                                    autocomplete="off"
@@ -94,7 +91,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="category-description-@category.Id">Opis wysyłany do modelu</label>
+                            <label for="category-description-@category.Id">Description for Kev</label>
                             <textarea id="category-description-@category.Id"
                                       rows="3"
                                       @bind="category.Description"
@@ -104,9 +101,9 @@
                 }
             </div>
 
-            <h3>Poziomy pilności</h3>
+            <h3>Urgency levels</h3>
             <p class="hint">
-                Identyfikatory poziomów pilności również są stałe. Opis poziomu jest wysyłany do modelu jako kryterium.
+                Kev uses the descriptions to choose an urgency level.
             </p>
 
             <div class="rules-rows">
@@ -114,12 +111,12 @@
                 {
                     <div class="rules-row" @key="level.Id">
                         <div class="rules-id">
-                            <span class="rules-id-label">Identyfikator (niezmienny)</span>
+                            <span class="rules-id-label">Fixed ID</span>
                             <span class="rules-id-value">@level.Id</span>
                         </div>
 
                         <div class="field">
-                            <label for="urgency-name-@level.Id">Nazwa wyświetlana</label>
+                            <label for="urgency-name-@level.Id">Display name</label>
                             <input id="urgency-name-@level.Id"
                                    type="text"
                                    autocomplete="off"
@@ -128,7 +125,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="urgency-description-@level.Id">Opis wysyłany do modelu</label>
+                            <label for="urgency-description-@level.Id">Description for Kev</label>
                             <textarea id="urgency-description-@level.Id"
                                       rows="3"
                                       @bind="level.Description"
@@ -143,13 +140,13 @@
                         class="button-primary"
                         disabled="@_model.IsSaving"
                         @onclick="SaveAsync">
-                    Zapisz
+                    Save
                 </button>
                 <button type="button"
                         class="button-secondary"
                         disabled="@_model.IsSaving"
                         @onclick="RestoreDefaults">
-                    Przywróć domyślne
+                    Restore defaults
                 </button>
             </div>
         }

@@ -3,7 +3,7 @@ using MailClassifier.Web.Models;
 namespace MailClassifier.Web.Configuration;
 
 /// <summary>
-/// The single source of the canonical identifiers, their order and the seed Polish texts.
+/// The single source of the canonical identifiers, their order and the default English texts.
 /// Persisted files are never trusted for identifiers or ordering; only the editable texts
 /// are taken from them.
 /// </summary>
@@ -39,11 +39,11 @@ public static class DefaultRules
     /// </summary>
     public const string MailTypeInstructions =
         """
-        Przeczytaj temat i treść wiadomości e-mail, a następnie wskaż dokładnie jedną kategorię, która odpowiada głównemu celowi nadawcy.
-        Kieruj się tym, o co nadawca faktycznie prosi lub co zgłasza, a nie pojedynczymi słowami, uprzejmymi formułami ani stopką wiadomości.
-        Jeżeli wiadomość porusza kilka spraw, wybierz tę, która była powodem jej napisania.
-        Kategoria „other” jest pełnoprawnym wyborem dla spraw, które nie mieszczą się w pozostałych kategoriach. Nie wybieraj jej tylko dlatego, że decyzja jest trudna.
-        W tym pytaniu oceniaj wyłącznie rodzaj sprawy. Nie oceniaj tutaj pilności, terminów ani skutków braku reakcji.
+        Read the email subject and body and choose exactly one category that matches the sender's main purpose.
+        Focus on what the sender is asking for or reporting. Ignore isolated keywords, greetings, and signatures.
+        If the email covers several topics, choose the one that prompted the sender to write.
+        Choose "other" when the main purpose falls outside the available categories.
+        Classify the topic of the message only. Urgency, deadlines, and the consequences of inaction are outside the scope of this question.
         """;
 
     /// <summary>
@@ -52,11 +52,11 @@ public static class DefaultRules
     /// </summary>
     public const string UrgencyInstructions =
         """
-        Przeczytaj temat i treść wiadomości e-mail, a następnie wskaż dokładnie jeden poziom pilności.
-        Oceniaj rzeczywiste skutki braku reakcji oraz terminy wynikające z wiadomości: kogo sprawa blokuje, ile osób lub procesów obejmuje i kiedy mija termin.
-        Samo słowo „PILNE”, wielkie litery, wykrzykniki czy emocjonalny ton nie decydują o poziomie pilności. Liczy się to, co naprawdę się stanie i kiedy.
-        Jeżeli nic w wiadomości nie wskazuje na inny poziom, wybierz „normal”.
-        W tym pytaniu oceniaj wyłącznie pilność. Nie przypisuj tutaj rodzaju sprawy ani kategorii tematycznej.
+        Read the email subject and body and choose exactly one urgency level.
+        Consider the consequences of inaction, who is blocked, how many people or processes are affected, and when action is due.
+        Base the decision on the impact and timing. Ignore emphasis such as "URGENT", capital letters, exclamation marks, or an emotional tone.
+        Choose "normal" when the message gives no reason for a different level.
+        Assess urgency only. The topic of the message is outside the scope of this question.
         """;
 
     /// <summary>Creates a fresh, independent copy of the seed rules.</summary>
@@ -68,63 +68,63 @@ public static class DefaultRules
         [
             new MailCategory(
                 "invoice",
-                "Faktury",
-                "Sprawy dotyczące faktur: prośba o wystawienie faktury, przesłanie jej kopii, korekta faktury lub pytanie o dane na dokumencie."),
+                "Invoices",
+                "Requests to issue, copy, or correct an invoice, or questions about its details."),
             new MailCategory(
                 "payment",
-                "Płatności",
-                "Sprawy dotyczące płatności: informacja o zaległości, monit, potwierdzenie przelewu, ustalenie lub przesunięcie terminu zapłaty."),
+                "Payments",
+                "Payment reminders, overdue balances, transfer confirmations, or requests to set or move a payment date."),
             new MailCategory(
                 "order",
-                "Zamówienia",
-                "Złożenie nowego zamówienia albo zmiana zamówienia już złożonego, na przykład zmiana ilości, asortymentu lub anulowanie pozycji."),
+                "Orders",
+                "Placing a new order or changing an existing one, including quantities, products, or cancellations."),
             new MailCategory(
                 "delivery",
-                "Dostawy",
-                "Sprawy dotyczące realizacji dostawy: status przesyłki, termin dostawy, zmiana adresu lub problem z dostarczeniem towaru."),
+                "Deliveries",
+                "Shipment status, delivery dates, address changes, or problems getting goods delivered."),
             new MailCategory(
                 "complaint",
-                "Reklamacje",
-                "Zgłoszenie reklamacji jakości produktu lub usługi, na przykład wada, uszkodzenie, brak w komplecie albo źle wykonana usługa."),
+                "Complaints",
+                "Reports of product or service quality problems such as defects, damage, missing parts, or poor workmanship."),
             new MailCategory(
                 "refund",
-                "Zwrot pieniędzy",
-                "Prośba o zwrot pieniędzy, na przykład za nadpłatę, anulowane zamówienie, podwójne obciążenie lub niewykorzystaną usługę."),
+                "Refunds",
+                "Requests to return money for an overpayment, canceled order, duplicate charge, or unused service."),
             new MailCategory(
                 "access",
-                "Dostępy",
-                "Sprawy dotyczące uprawnień i kont: nadanie lub odebranie dostępu do systemu, zmiana poziomu uprawnień, reset hasła, odblokowanie konta."),
+                "Access",
+                "Account and permission requests such as granting or revoking access, changing permissions, resetting a password, or unlocking an account."),
             new MailCategory(
                 "incident",
-                "Awarie",
-                "Zgłoszenie awarii lub nieprawidłowego działania systemu, na przykład niedostępność usługi, błędy aplikacji albo przerwa w działaniu."),
+                "Incidents",
+                "Reports of a system outage or malfunction, such as an unavailable service, application errors, or interrupted operation."),
             new MailCategory(
                 "meeting",
-                "Spotkania",
-                "Organizacja spotkań: ustalenie terminu, przesunięcie, odwołanie spotkania, przesłanie zaproszenia lub agendy."),
+                "Meetings",
+                "Scheduling, rescheduling, or canceling meetings, or sending invitations or agendas."),
             new MailCategory(
                 "other",
-                "Inne",
-                "Sprawa, której główny cel nie odpowiada żadnej z pozostałych kategorii, na przykład oferta współpracy, rekrutacja, ankieta lub podziękowanie. To pełnoprawna kategoria, a nie kategoria zapasowa dla niepewnych przypadków."),
+                "Other",
+                "Topics outside the other categories, such as partnership proposals, recruiting, surveys, or thank-you messages."),
         ],
         UrgencyLevels =
         [
             new UrgencyLevel(
                 "low",
-                "Niska",
-                "Informacja, która nie wymaga szybkiego działania. Nadawca nie wskazuje terminu i nic nie jest zablokowane."),
+                "Low",
+                "Informational message that can wait, with no stated deadline or blocked work."),
             new UrgencyLevel(
                 "normal",
-                "Normalna",
-                "Standardowa obsługa w zwykłym trybie pracy. To poziom domyślny, gdy nic nie wskazuje na inny poziom."),
+                "Normal",
+                "Routine handling during normal business operations. Use this level when no other level applies."),
             new UrgencyLevel(
                 "high",
-                "Wysoka",
-                "Działanie potrzebne jeszcze dziś, na przykład bliski termin, groźba kary umownej albo jedna osoba zablokowana w pracy."),
+                "High",
+                "Action needed today because a deadline is close, a penalty is likely, or one person is blocked."),
             new UrgencyLevel(
                 "critical",
-                "Krytyczna",
-                "Trwająca awaria lub sytuacja blokująca cały zespół albo kluczowy proces, wymagająca natychmiastowej reakcji."),
+                "Critical",
+                "An ongoing outage or disruption that blocks an entire team or a key process and requires immediate action."),
         ],
     };
 }

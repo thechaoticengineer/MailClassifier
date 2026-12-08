@@ -10,8 +10,8 @@ namespace MailClassifier.Tests.Kev;
 /// </summary>
 public class KevClientTests
 {
-    private const string Subject = "Prośba o korektę faktury 2026/09/14";
-    private const string Body = "Dzień dobry, na fakturze 2026/09/14 jest zły NIP. Proszę o korektę.";
+    private const string Subject = "Request to correct invoice 2026/09/14";
+    private const string Body = "Hello, invoice 2026/09/14 has the wrong tax ID. Could you correct it?";
 
     [Fact]
     public async Task ClassifyAsyncSendsExactlyOnePostMatchingTheDocumentedSchema()

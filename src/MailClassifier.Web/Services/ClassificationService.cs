@@ -74,7 +74,7 @@ public sealed class ClassificationService
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 "The email body is empty; nothing was sent to Kev.",
-                "Treść wiadomości nie może być pusta. Wklej wiadomość i spróbuj ponownie.");
+                "The email body is required. Paste an email and try again.");
         }
 
         var ruleErrors = rules.Validate();
@@ -83,7 +83,7 @@ public sealed class ClassificationService
             return new KevError(
                 KevErrorKind.InvalidRequest,
                 $"The classification rules are not usable: {ruleErrors.Count} validation error(s).",
-                $"Reguły klasyfikacji są nieprawidłowe: {string.Join(" ", ruleErrors)}");
+                $"The classification rules are invalid. {string.Join(" ", ruleErrors)}");
         }
 
         return null;
@@ -96,5 +96,5 @@ public sealed class ClassificationService
     private static KevError UnknownFailure() => new(
         KevErrorKind.MalformedResponse,
         "The Kev client reported a failure without an error value.",
-        "Nie udało się odczytać odpowiedzi modelu. Spróbuj ponownie.");
+        "Could not read the model response. Try again.");
 }

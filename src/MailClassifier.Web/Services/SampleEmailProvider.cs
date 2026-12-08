@@ -3,7 +3,7 @@ using MailClassifier.Web.Models;
 namespace MailClassifier.Web.Services;
 
 /// <summary>
-/// Twelve synthetic Polish sample emails: one for each category plus two deliberately borderline
+/// Twelve synthetic English sample emails: one for each category plus two deliberately borderline
 /// cases. All names, companies, numbers and addresses are invented. Samples only fill the form;
 /// they are never used as ready-made classification answers.
 /// </summary>
@@ -13,158 +13,147 @@ public sealed class SampleEmailProvider : ISampleEmailProvider
     [
         new SampleEmail(
             "invoice",
-            "Faktura – prośba o duplikat",
-            "Prośba o duplikat faktury 2026/08/431",
+            "Invoice — duplicate copy",
+            "Copy of invoice 2026/08/431",
             """
-            Dzień dobry,
-            nasza księgowość nie odnalazła faktury 2026/08/431 za licencje na sierpień.
-            Proszę o przesłanie duplikatu w formacie PDF na ten adres.
-            Dane do faktury pozostają bez zmian: Kontinuo Studio sp. z o.o., NIP 5540011223.
-            Z góry dziękuję za pomoc.
-            Pozdrawiam,
-            Marta Zielewicz
+            Hello,
+            Our accounting team could not find invoice 2026/08/431 for the August licenses.
+            Could you send a PDF copy to this address?
+            The billing details are unchanged. The company is Kontinuo Studio and the tax ID is 5540011223.
+            Thanks for your help.
+            Marta
             """),
         new SampleEmail(
             "payment",
-            "Płatność – potwierdzenie przelewu",
-            "Potwierdzenie przelewu do faktury 2026/09/108",
+            "Payment — bank transfer confirmation",
+            "Transfer confirmation for invoice 2026/09/108",
             """
-            Dzień dobry,
-            wczoraj wieczorem zlecaliśmy przelew na kwotę 4 320,00 zł tytułem faktury 2026/09/108.
-            W załączniku zwykle przesyłamy potwierdzenie z banku, ale tym razem przekazuję numer referencyjny operacji: REF-99120-AK.
-            Proszę o sprawdzenie, czy wpłata została już zaksięgowana na Państwa koncie.
-            Jeśli czegoś brakuje, chętnie uzupełnię dane.
-            Pozdrawiam,
-            Tomasz Rudnik
+            Hello,
+            We sent a bank transfer of PLN 4,320 last night for invoice 2026/09/108.
+            Instead of attaching a bank receipt, I am sending the transfer reference, REF-99120-AK.
+            Could you check whether the payment has cleared on your side?
+            Let me know if you need anything else.
+            Tomasz
             """),
         new SampleEmail(
             "order",
-            "Zamówienie – zmiana liczby sztuk",
-            "Zmiana zamówienia ZAM-2026-0774",
+            "Order — change the quantity",
+            "Change to order ZAM-2026-0774",
             """
-            Dzień dobry,
-            w zamówieniu ZAM-2026-0774 prosimy zmienić liczbę monitorów z sześciu na dziewięć sztuk.
-            Pozostałe pozycje zostawiamy bez zmian, model i konfiguracja się nie zmieniają.
-            Jeżeli zmiana wpływa na cenę jednostkową, proszę o nową wycenę przed realizacją.
-            Czekam na potwierdzenie zmiany.
-            Z poważaniem,
-            Anna Brzoskwinia
+            Hello,
+            Please update order ZAM-2026-0774 from six monitors to nine.
+            Keep the remaining items, model, and configuration as they are.
+            If the quantity affects the unit price, please send us a new quote before processing the order.
+            Please confirm when the change is made.
+            Anna
             """),
         new SampleEmail(
             "delivery",
-            "Dostawa – brak przesyłki w terminie",
-            "Gdzie jest przesyłka LG-4471902?",
+            "Delivery — overdue shipment",
+            "Where is shipment LG-4471902?",
             """
-            Dzień dobry,
-            przesyłka LG-4471902 miała dotrzeć do naszego magazynu w poniedziałek, a w systemie kuriera od trzech dni widnieje ten sam status.
-            Magazyn przyjmuje dostawy do godziny 15:00 i potrzebujemy wiedzieć, na kiedy zaplanować odbiór.
-            Proszę o sprawdzenie, gdzie zatrzymała się paczka, i o nowy przewidywany termin dostawy.
-            Dziękuję,
-            Rafał Cieślak
+            Hello,
+            Shipment LG-4471902 was due at our warehouse on Monday, and the tracking status has been the same for three days.
+            Our warehouse accepts deliveries until 3 p.m. and we need to plan for the arrival.
+            Could you check where the package is and give us a new estimated delivery date?
+            Thanks,
+            Rafal
             """),
         new SampleEmail(
             "complaint",
-            "Reklamacja – uszkodzony towar",
-            "Reklamacja partii krzeseł z zamówienia ZAM-2026-0651",
+            "Complaint — damaged products",
+            "Damaged chairs from order ZAM-2026-0651",
             """
-            Dzień dobry,
-            z dostarczonych dwudziestu krzeseł cztery mają pęknięte oparcia, a w dwóch kolejnych chwieje się podstawa.
-            Zdjęcia uszkodzeń zrobiliśmy przy odbiorze razem z kurierem, protokół jest podpisany.
-            Zgłaszamy reklamację jakościową i prosimy o wymianę wadliwych egzemplarzy.
-            Proszę o informację, jak przebiega dalsza procedura.
-            Z poważaniem,
-            Katarzyna Nowicka
+            Hello,
+            Four of the twenty chairs we received have cracked backs, and two more have loose bases.
+            We photographed the damage with the driver at delivery and signed the damage report.
+            We would like to file a quality complaint and have the defective chairs replaced.
+            Please let us know the next steps.
+            Katarzyna
             """),
         new SampleEmail(
             "refund",
-            "Zwrot pieniędzy – podwójne obciążenie",
-            "Zwrot podwójnie pobranej opłaty za abonament",
+            "Refund — duplicate subscription charge",
+            "Refund for a duplicate subscription charge",
             """
-            Dzień dobry,
-            w tym miesiącu opłata abonamentowa została pobrana dwa razy: 3 i 5 września, obie na kwotę 249,00 zł.
-            Prosimy o zwrot nadpłaty na rachunek, z którego wyszła płatność.
-            Nie chcemy zamieniać tej kwoty na środki na koncie w serwisie, zależy nam na zwrocie na konto bankowe.
-            Proszę o potwierdzenie i przewidywany termin zwrotu.
-            Pozdrawiam,
-            Michał Zaborski
+            Hello,
+            Our subscription was charged twice this month, on September 3 and September 5, for PLN 249 each time.
+            Please refund the duplicate charge to the bank account that made the payment.
+            We need the funds returned to the bank account rather than added as account credit.
+            Please confirm when we can expect the refund.
+            Michal
             """),
         new SampleEmail(
             "access",
-            "Dostęp – nowy pracownik",
-            "Nadanie uprawnień do systemu magazynowego dla nowej osoby",
+            "Access — new team member",
+            "Warehouse system access for a new employee",
             """
-            Dzień dobry,
-            od pierwszego października w dziale logistyki pracuje Weronika Sadowska.
-            Proszę o utworzenie dla niej konta w systemie magazynowym z takim samym zakresem uprawnień, jaki ma Paweł Dembski.
-            Konto ma pozwalać na wystawianie dokumentów przyjęcia, ale bez korekt stanów magazynowych.
-            Zgłoszenie jest zaakceptowane przez kierownika działu.
-            Z poważaniem,
-            Grzegorz Malec
+            Hello,
+            Weronika Sadowska is joining the logistics team on October 1.
+            Please create a warehouse system account for her with the same permissions as Pawel Dembski.
+            The account should allow her to create goods receipt documents without adjusting stock levels.
+            The department manager has approved this request.
+            Grzegorz
             """),
         new SampleEmail(
             "incident",
-            "Awaria – niedostępny system sprzedaży",
-            "System sprzedaży nie odpowiada od godziny 9:10",
+            "Incident — sales system outage",
+            "Sales system has been down since 9:10 a.m.",
             """
-            Dzień dobry,
-            od 9:10 panel sprzedaży nie ładuje się na żadnym stanowisku, przy logowaniu pojawia się błąd 503.
-            Cały zespół obsługi klienta, jedenaście osób, nie może przyjmować zamówień, a klienci czekają na linii.
-            Restart przeglądarki i ponowne logowanie nie pomagają, sprawdziliśmy to na dwóch różnych łączach.
-            Proszę o pilne sprawdzenie stanu usługi i informację, kiedy wróci do działania.
-            Pozdrawiam,
-            Dorota Klimek
+            Hello,
+            Since 9:10 a.m. the sales dashboard has failed to load on every workstation. Signing in returns HTTP 503.
+            All eleven customer support staff are unable to take orders and customers are waiting on the phone.
+            Restarting the browser and signing in again did not help. We also tried two different networks.
+            Please check the service immediately and let us know when it will be back.
+            Dorota
             """),
         new SampleEmail(
             "meeting",
-            "Spotkanie – przesunięcie terminu",
-            "Przesunięcie spotkania projektowego z czwartku na piątek",
+            "Meeting — reschedule a project meeting",
+            "Move the project meeting from Thursday to Friday",
             """
-            Dzień dobry,
-            niestety w czwartek o 11:00 nie będziemy w pełnym składzie, dwie osoby z zespołu wdrożeniowego są na szkoleniu.
-            Proponuję przenieść spotkanie projektowe na piątek na godzinę 10:00 lub 14:00.
-            Agenda pozostaje ta sama, dochodzi tylko krótkie podsumowanie testów.
-            Proszę o wybór godziny, wtedy wyślę nowe zaproszenie.
-            Pozdrawiam,
-            Jakub Wieczorek
+            Hello,
+            Two members of the implementation team are in training at 11 a.m. Thursday, so we will not have the full team available.
+            Could we move the project meeting to Friday at either 10 a.m. or 2 p.m.?
+            The agenda is the same, with a short testing update added.
+            Please pick a time and I will send an updated invitation.
+            Jakub
             """),
         new SampleEmail(
             "other",
-            "Inne – propozycja współpracy",
-            "Propozycja współpracy przy jesiennej konferencji branżowej",
+            "Other — conference partnership proposal",
+            "Partnership invitation for our autumn logistics conference",
             """
-            Dzień dobry,
-            organizujemy jesienną konferencję dla firm z branży logistycznej i szukamy partnerów merytorycznych.
-            Chcielibyśmy zaproponować Państwu wystąpienie w panelu o automatyzacji magazynów oraz stoisko w strefie partnerów.
-            W załączniku zwykle wysyłamy pakiet informacyjny, ale najpierw chciałabym wiedzieć, czy temat jest dla Państwa interesujący.
-            Jeśli tak, chętnie umówię krótką rozmowę w dogodnym terminie.
-            Z poważaniem,
-            Iwona Pasternak
+            Hello,
+            We are organizing an autumn conference for logistics companies and are looking for program partners.
+            We would like to invite your team to speak on a warehouse automation panel and host a booth in the partner area.
+            We can send an information pack if you are interested.
+            Please let me know if you would like to set up a short call.
+            Iwona
             """),
         new SampleEmail(
             "borderline-invoice-refund",
-            "Przypadek graniczny – korekta faktury czy zwrot pieniędzy?",
-            "Korekta faktury 2026/09/114 i nadpłata 1 200 zł",
+            "Borderline — invoice correction or refund?",
+            "Invoice 2026/09/114 correction and PLN 1,200 overpayment",
             """
-            Dzień dobry,
-            na fakturze 2026/09/114 wykazano pięć stanowisk, a zgodnie z umową korzystamy z czterech.
-            Zapłaciliśmy pełną kwotę z faktury, więc na Państwa koncie została nadpłata 1 200,00 zł.
-            Najbardziej zależy nam na tym, żeby te pieniądze wróciły na nasz rachunek bankowy, a nie zostały rozliczone przy kolejnej płatności.
-            Jeśli do zwrotu potrzebna jest korekta dokumentu, proszę ją wystawić, ale kluczowy jest sam przelew zwrotny.
-            Pozdrawiam,
-            Sebastian Łoś
+            Hello,
+            Invoice 2026/09/114 lists five seats, but our agreement covers four.
+            We paid the full invoice, leaving an overpayment of PLN 1,200 on your account.
+            Our priority is to have the money returned to our bank account rather than credited against the next payment.
+            If a corrected invoice is needed for the refund, please issue it, but the bank transfer is what matters most.
+            Sebastian
             """),
         new SampleEmail(
             "borderline-access-incident",
-            "Przypadek graniczny – awaria czy sprawa dostępu?",
-            "Nie mogę wejść do panelu raportów, czy to awaria?",
+            "Borderline — lost access or a service outage?",
+            "I cannot open the reporting dashboard. Is it down?",
             """
-            Dzień dobry,
-            od wczoraj po wejściu do panelu raportów widzę komunikat „brak uprawnień do tego widoku”, wcześniej wszystko działało.
-            Na początku myślałem, że to awaria, ale koledzy z zespołu otwierają ten sam panel bez problemu, więc system chyba działa normalnie.
-            W poniedziałek zmieniono mi rolę w związku z przejściem do nowego zespołu i prawdopodobnie przy tej zmianie zniknął mój dostęp do raportów.
-            Proszę o sprawdzenie moich uprawnień i przywrócenie dostępu, bo w piątek muszę oddać raport miesięczny.
-            Pozdrawiam,
-            Adrian Kępa
+            Hello,
+            Since yesterday the reporting dashboard has displayed a permission error when I open it. It worked before.
+            I first thought it was an outage, but my teammates can still access the dashboard.
+            My role changed on Monday when I joined a new team, and I may have lost reporting permissions at the same time.
+            Please check my permissions and restore access. My monthly report is due on Friday.
+            Adrian
             """),
     ];
 

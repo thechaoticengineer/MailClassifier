@@ -15,10 +15,10 @@ public class RulesServiceTests
         var service = new RulesService(CreateStore(directory.FileIn("rules.json")));
 
         var snapshot = await service.GetSnapshotAsync(CancellationToken.None);
-        snapshot.Categories[0].DisplayName = "Zmienione w edytorze";
+        snapshot.Categories[0].DisplayName = "Edited in the rules editor";
 
         var second = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Faktury", second.Categories[0].DisplayName);
+        Assert.Equal("Invoices", second.Categories[0].DisplayName);
         Assert.NotSame(snapshot, second);
     }
 
@@ -32,16 +32,16 @@ public class RulesServiceTests
         service.RulesChanged += () => changeCount++;
 
         var edited = await service.GetSnapshotAsync(CancellationToken.None);
-        edited.MailTypeInstructions = "Instrukcja po edycji.";
+        edited.MailTypeInstructions = "Edited instructions.";
         await service.UpdateAsync(edited, CancellationToken.None);
 
         var published = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Instrukcja po edycji.", published.MailTypeInstructions);
+        Assert.Equal("Edited instructions.", published.MailTypeInstructions);
         Assert.Equal(1, changeCount);
 
         // A new service instance sees the persisted rules, which is what a restart does.
         var reloaded = await new RulesService(CreateStore(path)).GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Instrukcja po edycji.", reloaded.MailTypeInstructions);
+        Assert.Equal("Edited instructions.", reloaded.MailTypeInstructions);
     }
 
     [Fact]
@@ -51,13 +51,13 @@ public class RulesServiceTests
         var service = new RulesService(CreateStore(directory.FileIn("rules.json")));
 
         var edited = await service.GetSnapshotAsync(CancellationToken.None);
-        edited.UrgencyInstructions = "Zapisana instrukcja.";
+        edited.UrgencyInstructions = "Saved instructions.";
         await service.UpdateAsync(edited, CancellationToken.None);
 
-        edited.UrgencyInstructions = "Porzucona zmiana w edytorze.";
+        edited.UrgencyInstructions = "Abandoned edit.";
 
         var published = await service.GetSnapshotAsync(CancellationToken.None);
-        Assert.Equal("Zapisana instrukcja.", published.UrgencyInstructions);
+        Assert.Equal("Saved instructions.", published.UrgencyInstructions);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class RulesServiceTests
         var before = await service.GetSnapshotAsync(CancellationToken.None);
 
         var edited = before.Clone();
-        edited.MailTypeInstructions = "Instrukcja, której nie da się zapisać.";
+        edited.MailTypeInstructions = "Instructions that cannot be saved.";
         store.FailOnSave = true;
 
         await Assert.ThrowsAsync<IOException>(() => service.UpdateAsync(edited, CancellationToken.None));

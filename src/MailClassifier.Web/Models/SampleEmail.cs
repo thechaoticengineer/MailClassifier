@@ -17,12 +17,12 @@ public sealed class SampleEmail
     /// <summary>Technical identifier of the sample, English and lowercase.</summary>
     public string Id { get; }
 
-    /// <summary>Polish label shown in the sample picker.</summary>
+    /// <summary>Label shown in the sample picker.</summary>
     public string Label { get; }
 
-    /// <summary>Polish email subject.</summary>
+    /// <summary>Email subject.</summary>
     public string Subject { get; }
 
-    /// <summary>Polish email body.</summary>
+    /// <summary>Email body.</summary>
     public string Body { get; }
 }
