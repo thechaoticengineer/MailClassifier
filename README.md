@@ -3,7 +3,7 @@
 A small experiment in email triage with Kev, a local decision model. When an email asks for both a corrected
 invoice and a refund, which category should it go in?
 
-Paste an email into the Polish-language Blazor app or pick one of 12 synthetic samples. Kev picks one of ten
+Paste an email into the Blazor app or pick a synthetic sample. Kev picks one of ten
 categories and one of four urgency levels in a single request. The app shows the probabilities for every option,
 so you can see which decisions were close. Kev runs as a separate local Python process and implements the same
 System One API as TypeSafe's Jev. [Kev on GitHub](https://github.com/jaredpalmer/kev)
@@ -15,13 +15,13 @@ the model. [Install uv](https://docs.astral.sh/uv/)
 
 ### Start Kev
 
-Clone Kev alongside this project and serve its 0.8B checkpoint.
+Clone Kev alongside this project and serve its tagged 0.8B checkpoint.
 
 ```bash
 git clone https://github.com/jaredpalmer/kev.git
 cd kev
 uv sync --extra serve
-uv run --extra serve python -m kev.serve --run jaredpalmer/kev-0.8b --port 8009
+uv run --extra serve python -m kev.serve --run jaredpalmer/kev-0.8b@v1.0 --port 8009
 ```
 
 Kev binds to `127.0.0.1` by default. `curl -fsS http://127.0.0.1:8009/v1/models` lists the available model names
@@ -36,7 +36,7 @@ In a second terminal, run the app from the MailClassifier repository root.
 dotnet run --project src/MailClassifier.Web
 ```
 
-Open the app and click **Sprawdź połączenie** (Check connection) to see whether it can reach Kev.
+Open the app and select **Check connection** to see whether it can reach Kev.
 [Open Mail Classifier](http://localhost:5293)
 
 For a headless run, set the Development environment so the Blazor assets are served without a launch profile.
@@ -47,30 +47,25 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/MailClassifier.Web -
 
 ## Try it with Kev
 
-1. Pick **Przypadek graniczny – korekta faktury czy zwrot pieniędzy?** (Invoice correction or refund?) and click
-   **Klasyfikuj** (Classify). Look at both the category and urgency bars in **Wynik** (Results).
+1. Pick **Borderline — invoice correction or refund?** and select **Classify**. Look at the category and urgency
+   bars under **Result**.
 2. Edit the email to make the invoice correction the main request. Run it again and compare the probabilities
    for `invoice` and `refund`.
-3. Keep the email fixed and edit a category description in the rules editor. Click **Zapisz** (Save), run it
-   again, and open **Diagnostyka** (Diagnostics) to see the JSON sent to Kev and the response it returned.
-   To restore the original rules, click **Przywróć domyślne** (Restore defaults), then **Zapisz**.
+3. Keep the email fixed and edit a category description under **Classification rules**. Select **Save**, run it
+   again, and open **Diagnostics** to compare the JSON sent to Kev with its response. Use **Restore defaults**
+   and **Save** to load the English defaults, including when you already have saved rules from an earlier version.
 
-**Anuluj** cancels an in-flight call and **Wyczyść** clears the form. If a call fails, the email stays in the
+**Cancel** cancels an in-flight call and **Clear** clears the form. If a call fails, the email stays in the
 form so you can retry. Editing the email or saving different rules clears the previous result.
 
-## What Kev picked
+## English and Polish examples
 
-In one run of all 12 synthetic samples on an RTX 3060 Laptop GPU, Kev 0.8B used about 3.8 GB of GPU memory and
-reported 244–254 ms per call.
+The two sets cover the same 12 scenarios, including invoice-versus-refund and access-versus-outage cases.
+Both use the same English classification rules. Choose an English sample in the app, or paste the subject and
+body of a Polish sample from the test data. [Polish test emails](tests/MailClassifier.Tests/Fixtures/polish-emails.json)
 
-| Sample | Category | Urgency |
-| --- | --- | --- |
-| Service outage | `incident` | `critical` |
-| Invoice correction or refund? | `refund` | `low` |
-| Lost access or a service outage? | `access` | `normal` |
-
-The full record includes each sample's confidence scores, app-side request timings, and how the UI handled
-failures. [Verification record](docs/verification.md)
+The recorded Kev run lists the category, urgency, confidence, and model latency for each email.
+[Verification record](docs/verification.md)
 
 ## Configuration reference
 
@@ -206,7 +201,7 @@ The probability bars are drawn from `probabilities`. The connection check is `GE
 | `high` | Action needed today, for example a near deadline or one person blocked. |
 | `critical` | An ongoing outage blocking the team or a key process, needing immediate reaction. |
 
-Urgency is judged from consequences and deadlines; the word "PILNE" alone does not decide it. The ids are fixed
+Urgency is judged from consequences and deadlines. The word "URGENT" alone does not decide it. The ids are fixed
 while display names, descriptions and instructions are editable.
 
 ### About `other` and confidence
@@ -219,9 +214,9 @@ while display names, descriptions and instructions are editable.
 
 ## Troubleshooting
 
-**Kev is not running / "Brak połączenia z serwerem Kev".** Start Kev with the command above and check
+**Could not connect to Kev.** Start Kev with the command above and check
 `curl -s http://127.0.0.1:8009/v1/models`. Make sure `Kev:BaseAddress` matches the host and port that Kev
-prints on start. Then click **Sprawdź połączenie**.
+prints on start. Then select **Check connection**.
 
 **Port already in use.** `ss -ltnp | grep 8009` shows what holds the port. Either stop that process (it may
 be an earlier Kev) or start Kev on another port with `--port <n>` and set `Kev__BaseAddress=http://127.0.0.1:<n>`.
@@ -230,7 +225,7 @@ The same applies to the app's own port 5293, where you can pass `--urls`.
 **HTTP 401 from Kev.** Kev was started with `KEV_API_KEY` but the app has no key, or a different one. Set the
 same value via `KEV_API_KEY` or user-secrets (see [Optional API key](#optional-api-key)) and restart the app.
 
-**Timeout / "Przekroczono czas oczekiwania".** A CPU-only run is much slower than a GPU run, and a
+**The request timed out.** A CPU-only run is much slower than a GPU run, and a
 busy or memory-starved GPU can also slow Kev down. Wait and retry, or raise `Kev:TimeoutSeconds`, and check
 Kev's console for errors.
 
@@ -242,18 +237,29 @@ Kev's `KEV_DTYPE` environment variable and other options are described in its RE
 environment and without a launch profile. Use the headless command under [Run Mail Classifier](#run-mail-classifier).
 
 **Where are my rules?** In the JSON file set by `Rules:FilePath`, by default
-`src/MailClassifier.Web/data/rules.json`. Delete it to return to the defaults on the next start. The app writes
-it only after **Zapisz**.
+`src/MailClassifier.Web/data/rules.json`. The app writes it when you select **Save**. Use **Restore defaults**
+and **Save** to replace the saved rules with the defaults.
 
-**Malformed or unexpected answers.** The app shows a Polish error and keeps the email. Open **Diagnostyka**
+**Malformed or unexpected answers.** The app keeps the email. Open **Diagnostics**
 to see the real response body.
 
 ## Tests
 
-The xUnit tests use fake HTTP handlers and can run with Kev offline.
+Run the full xUnit suite with Kev offline. The language-filtered tests exercise the same classification flow
+and check that the original subject and body reach Kev unchanged.
 
 ```bash
 dotnet test MailClassifier.sln
+dotnet test MailClassifier.sln --filter SampleLanguage=English
+dotnet test MailClassifier.sln --filter SampleLanguage=Polish
+```
+
+To run either set against a live Kev server, set `MAILCLASSIFIER_TEST_KEV_URL` to its base URL. Detailed
+console output includes the chosen category, urgency, confidence scores, and latency for each case.
+
+```bash
+MAILCLASSIFIER_TEST_KEV_URL=http://127.0.0.1:8009 dotnet test MailClassifier.sln \
+  --filter SampleLanguage=Polish --logger 'console;verbosity=detailed'
 ```
 
 ## Project structure

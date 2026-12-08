@@ -1,0 +1,62 @@
+[
+  {
+    "id": "invoice",
+    "subject": "Prośba o duplikat faktury 2026/08/431",
+    "body": "Dzień dobry,\nnasza księgowość nie odnalazła faktury 2026/08/431 za licencje na sierpień.\nProszę o przesłanie duplikatu w formacie PDF na ten adres.\nDane do faktury pozostają bez zmian: Kontinuo Studio sp. z o.o., NIP 5540011223.\nZ góry dziękuję za pomoc.\nPozdrawiam,\nMarta Zielewicz"
+  },
+  {
+    "id": "payment",
+    "subject": "Potwierdzenie przelewu do faktury 2026/09/108",
+    "body": "Dzień dobry,\nwczoraj wieczorem zlecaliśmy przelew na kwotę 4 320,00 zł tytułem faktury 2026/09/108.\nW załączniku zwykle przesyłamy potwierdzenie z banku, ale tym razem przekazuję numer referencyjny operacji: REF-99120-AK.\nProszę o sprawdzenie, czy wpłata została już zaksięgowana na Państwa koncie.\nJeśli czegoś brakuje, chętnie uzupełnię dane.\nPozdrawiam,\nTomasz Rudnik"
+  },
+  {
+    "id": "order",
+    "subject": "Zmiana zamówienia ZAM-2026-0774",
+    "body": "Dzień dobry,\nw zamówieniu ZAM-2026-0774 prosimy zmienić liczbę monitorów z sześciu na dziewięć sztuk.\nPozostałe pozycje zostawiamy bez zmian, model i konfiguracja się nie zmieniają.\nJeżeli zmiana wpływa na cenę jednostkową, proszę o nową wycenę przed realizacją.\nCzekam na potwierdzenie zmiany.\nZ poważaniem,\nAnna Brzoskwinia"
+  },
+  {
+    "id": "delivery",
+    "subject": "Gdzie jest przesyłka LG-4471902?",
+    "body": "Dzień dobry,\nprzesyłka LG-4471902 miała dotrzeć do naszego magazynu w poniedziałek, a w systemie kuriera od trzech dni widnieje ten sam status.\nMagazyn przyjmuje dostawy do godziny 15:00 i potrzebujemy wiedzieć, na kiedy zaplanować odbiór.\nProszę o sprawdzenie, gdzie zatrzymała się paczka, i o nowy przewidywany termin dostawy.\nDziękuję,\nRafał Cieślak"
+  },
+  {
+    "id": "complaint",
+    "subject": "Reklamacja partii krzeseł z zamówienia ZAM-2026-0651",
+    "body": "Dzień dobry,\nz dostarczonych dwudziestu krzeseł cztery mają pęknięte oparcia, a w dwóch kolejnych chwieje się podstawa.\nZdjęcia uszkodzeń zrobiliśmy przy odbiorze razem z kurierem, protokół jest podpisany.\nZgłaszamy reklamację jakościową i prosimy o wymianę wadliwych egzemplarzy.\nProszę o informację, jak przebiega dalsza procedura.\nZ poważaniem,\nKatarzyna Nowicka"
+  },
+  {
+    "id": "refund",
+    "subject": "Zwrot podwójnie pobranej opłaty za abonament",
+    "body": "Dzień dobry,\nw tym miesiącu opłata abonamentowa została pobrana dwa razy: 3 i 5 września, obie na kwotę 249,00 zł.\nProsimy o zwrot nadpłaty na rachunek, z którego wyszła płatność.\nNie chcemy zamieniać tej kwoty na środki na koncie w serwisie, zależy nam na zwrocie na konto bankowe.\nProszę o potwierdzenie i przewidywany termin zwrotu.\nPozdrawiam,\nMichał Zaborski"
+  },
+  {
+    "id": "access",
+    "subject": "Nadanie uprawnień do systemu magazynowego dla nowej osoby",
+    "body": "Dzień dobry,\nod pierwszego października w dziale logistyki pracuje Weronika Sadowska.\nProszę o utworzenie dla niej konta w systemie magazynowym z takim samym zakresem uprawnień, jaki ma Paweł Dembski.\nKonto ma pozwalać na wystawianie dokumentów przyjęcia, ale bez korekt stanów magazynowych.\nZgłoszenie jest zaakceptowane przez kierownika działu.\nZ poważaniem,\nGrzegorz Malec"
+  },
+  {
+    "id": "incident",
+    "subject": "System sprzedaży nie odpowiada od godziny 9:10",
+    "body": "Dzień dobry,\nod 9:10 panel sprzedaży nie ładuje się na żadnym stanowisku, przy logowaniu pojawia się błąd 503.\nCały zespół obsługi klienta, jedenaście osób, nie może przyjmować zamówień, a klienci czekają na linii.\nRestart przeglądarki i ponowne logowanie nie pomagają, sprawdziliśmy to na dwóch różnych łączach.\nProszę o pilne sprawdzenie stanu usługi i informację, kiedy wróci do działania.\nPozdrawiam,\nDorota Klimek"
+  },
+  {
+    "id": "meeting",
+    "subject": "Przesunięcie spotkania projektowego z czwartku na piątek",
+    "body": "Dzień dobry,\nniestety w czwartek o 11:00 nie będziemy w pełnym składzie, dwie osoby z zespołu wdrożeniowego są na szkoleniu.\nProponuję przenieść spotkanie projektowe na piątek na godzinę 10:00 lub 14:00.\nAgenda pozostaje ta sama, dochodzi tylko krótkie podsumowanie testów.\nProszę o wybór godziny, wtedy wyślę nowe zaproszenie.\nPozdrawiam,\nJakub Wieczorek"
+  },
+  {
+    "id": "other",
+    "subject": "Propozycja współpracy przy jesiennej konferencji branżowej",
+    "body": "Dzień dobry,\norganizujemy jesienną konferencję dla firm z branży logistycznej i szukamy partnerów merytorycznych.\nChcielibyśmy zaproponować Państwu wystąpienie w panelu o automatyzacji magazynów oraz stoisko w strefie partnerów.\nW załączniku zwykle wysyłamy pakiet informacyjny, ale najpierw chciałabym wiedzieć, czy temat jest dla Państwa interesujący.\nJeśli tak, chętnie umówię krótką rozmowę w dogodnym terminie.\nZ poważaniem,\nIwona Pasternak"
+  },
+  {
+    "id": "borderline-invoice-refund",
+    "subject": "Korekta faktury 2026/09/114 i nadpłata 1 200 zł",
+    "body": "Dzień dobry,\nna fakturze 2026/09/114 wykazano pięć stanowisk, a zgodnie z umową korzystamy z czterech.\nZapłaciliśmy pełną kwotę z faktury, więc na Państwa koncie została nadpłata 1 200,00 zł.\nNajbardziej zależy nam na tym, żeby te pieniądze wróciły na nasz rachunek bankowy, a nie zostały rozliczone przy kolejnej płatności.\nJeśli do zwrotu potrzebna jest korekta dokumentu, proszę ją wystawić, ale kluczowy jest sam przelew zwrotny.\nPozdrawiam,\nSebastian Łoś"
+  },
+  {
+    "id": "borderline-access-incident",
+    "subject": "Nie mogę wejść do panelu raportów, czy to awaria?",
+    "body": "Dzień dobry,\nod wczoraj po wejściu do panelu raportów widzę komunikat „brak uprawnień do tego widoku”, wcześniej wszystko działało.\nNa początku myślałem, że to awaria, ale koledzy z zespołu otwierają ten sam panel bez problemu, więc system chyba działa normalnie.\nW poniedziałek zmieniono mi rolę w związku z przejściem do nowego zespołu i prawdopodobnie przy tej zmianie zniknął mój dostęp do raportów.\nProszę o sprawdzenie moich uprawnień i przywrócenie dostępu, bo w piątek muszę oddać raport miesięczny.\nPozdrawiam,\nAdrian Kępa"
+  }
+]
