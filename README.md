@@ -1,112 +1,76 @@
 # Mail Classifier
 
-A local prototype. You paste an email subject and body into a web form, click **Klasyfikuj**, and get back
-one of ten mail types plus an urgency level. The classification is done by a local
-[Kev](https://github.com/jaredpalmer/kev) model that runs as a separate Python process and is called over
-HTTP by the .NET server.
+A small experiment in email triage with Kev, a local decision model. When an email asks for both a corrected
+invoice and a refund, which category should it go in?
 
-The user interface is in Polish. Code, configuration and documentation are in English.
+Paste an email into the Polish-language Blazor app or pick one of 12 synthetic samples. Kev picks one of ten
+categories and one of four urgency levels in a single request. The app shows the probabilities for every option,
+so you can see which decisions were close. Kev runs as a separate local Python process and implements the same
+System One API as TypeSafe's Jev. [Kev on GitHub](https://github.com/jaredpalmer/kev)
 
-## Scope
+## Quick start
 
-In scope:
+You'll need the .NET 10 SDK specified in `global.json`, uv, and internet access on the first Kev run to download
+the model. [Install uv](https://docs.astral.sh/uv/)
 
-- Emails that you paste in by hand, or load from 12 built-in synthetic sample emails.
-- Ten mail types and four urgency levels, with editable Polish display names, descriptions and instructions.
-- A result screen with the chosen category, a colour-coded urgency badge, the model's response time and
-  probability bars for both questions.
-- Editable rules stored in a local JSON file, a Kev connection check, and a diagnostics panel that shows the
-  real request and response JSON.
+### Start Kev
 
-Explicitly out of scope: mailbox integration, user accounts, a database, and fine-tuning.
-
-## Prerequisites
-
-- **.NET SDK 10.0.401** (pinned in `global.json`). Check with `dotnet --version`.
-- **Kev on Linux**, which needs [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13 (Kev's repository
-  pins 3.13 for `uv sync`, because torch has no wheels for 3.14 yet). `uv` installs the Python version
-  itself when it is missing.
-- A GPU that fits the Kev checkpoint you choose (see below), or enough time to run it on a CPU.
-- Network access on the first Kev start, to download the checkpoint and its base model from the Hugging Face Hub.
-
-## Install and run Kev (Linux)
-
-These commands follow Kev's own README (github.com/jaredpalmer/kev, "Quick Start"). Re-check it if something
-differs, because Kev is under active development.
+Clone Kev alongside this project and serve its 0.8B checkpoint.
 
 ```bash
-# install (once)
-git clone https://github.com/jaredpalmer/kev.git ~/.local/share/kev
-cd ~/.local/share/kev
+git clone https://github.com/jaredpalmer/kev.git
+cd kev
 uv sync --extra serve
-
-# start the server on port 8009 with the 0.8B checkpoint
-cd ~/.local/share/kev && uv run --extra serve python -m kev.serve --run jaredpalmer/kev-0.8b --port 8009
+uv run --extra serve python -m kev.serve --run jaredpalmer/kev-0.8b --port 8009
 ```
 
-The first start downloads the adapter and the base model. When the server is ready it prints
-`serving jaredpalmer/kev-0.8b ... on cuda via torch (bfloat16) :8009`. To check it from another terminal:
+Kev binds to `127.0.0.1` by default. `curl -fsS http://127.0.0.1:8009/v1/models` lists the available model names
+once it is ready. Kev's setup guide covers device selection and larger checkpoints. The app asks for `kev-latest`,
+which resolves to the checkpoint the server is running. [Kev setup guide](https://github.com/jaredpalmer/kev#run-it-locally)
+
+### Run Mail Classifier
+
+In a second terminal, run the app from the MailClassifier repository root.
 
 ```bash
-curl -s http://127.0.0.1:8009/v1/models
-```
-
-### Choosing a checkpoint
-
-The published checkpoints are `jaredpalmer/kev-0.8b`, `jaredpalmer/kev-4b` and `jaredpalmer/kev-9b`. Kev's
-README uses `kev-4b` in its quick start and describes 0.8B as the smallest model. **The checkpoint choice is
-driven by the VRAM you have.** This project was verified on an RTX 3060 Laptop GPU with 6 GB of VRAM, where the
-0.8B checkpoint fits (it took about 3.8 GB of GPU memory in bf16), and that is why the command above uses
-`kev-0.8b`. With more VRAM you can try a larger checkpoint by replacing `kev-0.8b` with `kev-4b` or `kev-9b`
-in the command; the app needs no change, because it always sends the model name `kev-latest`, which Kev maps
-to whatever checkpoint it is serving. Larger checkpoints are expected to be more accurate, so a result
-from 0.8B should not be taken as the limit of what the approach can do.
-
-Kev binds to `127.0.0.1` and is open by default. To require a key, start it with `KEV_API_KEY` set (see
-[Optional API key](#optional-api-key)).
-
-## Build, test and run the app
-
-From the repository root:
-
-```bash
-dotnet build MailClassifier.sln
-dotnet test MailClassifier.sln
 dotnet run --project src/MailClassifier.Web
 ```
 
-Then open **http://localhost:5293** (the URL of the project's `http` launch profile; the `https` profile
-also serves `https://localhost:7026`). Kev should already be running; the app starts either way, and the header
-shows "nieznane – nie sprawdzono" until you click **Sprawdź połączenie** (or "brak połączenia" if Kev cannot
-be reached).
+Open the app and click **Sprawdź połączenie** (Check connection) to see whether it can reach Kev.
+[Open Mail Classifier](http://localhost:5293)
 
-Notes:
+For a headless run, set the Development environment so the Blazor assets are served without a launch profile.
 
-- `dotnet run --project src/MailClassifier.Web` uses the launch profile, which sets
-  `ASPNETCORE_ENVIRONMENT=Development` and opens a browser. If you pass `--no-launch-profile` (for example on
-  a headless machine), set the environment yourself and choose the address, otherwise the framework's static
-  assets are not served and the page stays inert:
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/MailClassifier.Web --no-launch-profile --urls http://127.0.0.1:5293
+```
 
-  ```bash
-  ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/MailClassifier.Web --no-launch-profile --urls http://127.0.0.1:5293
-  ```
+## Try it with Kev
 
-- The tests do not need Kev; they use fake HTTP handlers.
+1. Pick **Przypadek graniczny – korekta faktury czy zwrot pieniędzy?** (Invoice correction or refund?) and click
+   **Klasyfikuj** (Classify). Look at both the category and urgency bars in **Wynik** (Results).
+2. Edit the email to make the invoice correction the main request. Run it again and compare the probabilities
+   for `invoice` and `refund`.
+3. Keep the email fixed and edit a category description in the rules editor. Click **Zapisz** (Save), run it
+   again, and open **Diagnostyka** (Diagnostics) to see the JSON sent to Kev and the response it returned.
+   To restore the original rules, click **Przywróć domyślne** (Restore defaults), then **Zapisz**.
 
-## Using the app
+**Anuluj** cancels an in-flight call and **Wyczyść** clears the form. If a call fails, the email stays in the
+form so you can retry. Editing the email or saving different rules clears the previous result.
 
-1. Optionally pick a sample email from the list, or type a subject and paste a body.
-2. Click **Klasyfikuj**. While the request is in flight the button is disabled and an **Anuluj** button is shown.
-3. Read the category, the urgency badge, the response time and the probability bars.
-4. **Wyczyść** empties the form. Changing the subject, the body or the rules discards the previous result.
-5. Below the form, the rules editor edits the instructions and the display names and descriptions of the
-   categories and urgency levels. **Zapisz** saves them to the rules file. **Przywróć domyślne** restores
-   the built-in Polish defaults in the editor, and they only take effect after **Zapisz**.
-6. The header shows the Kev connection state, and **Sprawdź połączenie** runs `GET /v1/models`.
-7. The collapsed **Diagnostyka** panel shows the real request and response JSON of the last call.
+## What Kev picked
 
-On an error (no connection, timeout, HTTP error, malformed answer) the email stays in the form so that you can
-retry. The app never shows a made-up result in place of the model's answer.
+In one run of all 12 synthetic samples on an RTX 3060 Laptop GPU, Kev 0.8B used about 3.8 GB of GPU memory and
+reported 244–254 ms per call.
+
+| Sample | Category | Urgency |
+| --- | --- | --- |
+| Service outage | `incident` | `critical` |
+| Invoice correction or refund? | `refund` | `low` |
+| Lost access or a service outage? | `access` | `normal` |
+
+The full record includes each sample's confidence scores, app-side request timings, and how the UI handled
+failures. [Verification record](docs/verification.md)
 
 ## Configuration reference
 
@@ -275,8 +239,7 @@ Kev's console for errors.
 Kev's `KEV_DTYPE` environment variable and other options are described in its README.
 
 **The page loads but buttons do nothing.** The app was probably started without the Development
-environment and without a launch profile; see the note in
-[Build, test and run the app](#build-test-and-run-the-app).
+environment and without a launch profile. Use the headless command under [Run Mail Classifier](#run-mail-classifier).
 
 **Where are my rules?** In the JSON file set by `Rules:FilePath`, by default
 `src/MailClassifier.Web/data/rules.json`. Delete it to return to the defaults on the next start. The app writes
@@ -285,11 +248,13 @@ it only after **Zapisz**.
 **Malformed or unexpected answers.** The app shows a Polish error and keeps the email. Open **Diagnostyka**
 to see the real response body.
 
-## Verification
+## Tests
 
-An end-to-end run against a real local Kev (0.8b checkpoint), with the per-sample results, failure-path
-checks, persistence check and an explicit list of what was not executed, is recorded in
-[docs/verification.md](docs/verification.md).
+The xUnit tests use fake HTTP handlers and can run with Kev offline.
+
+```bash
+dotnet test MailClassifier.sln
+```
 
 ## Project structure
 
